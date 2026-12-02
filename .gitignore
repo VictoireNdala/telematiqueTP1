@@ -11,3 +11,8 @@ __pycache__/
 .claude/
 recu/
 recu_arq/
+
+# Supports de cours de l'enseignant (gardés en local, non publiés)
+Annexes_TD_Modem_Acoustique*.pdf
+Module1_Preparer_les_donnees.pdf
+Module3_Fiabiliser_accelerer_valider.pdf
