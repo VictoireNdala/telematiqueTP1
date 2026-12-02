@@ -1,0 +1,929 @@
+GUIDE DE RÉVISION COMPLET — PROJET « MODEM ACOUSTIQUE » (GROUPE G3)
+Cours de Télématique — Licence 3 Intelligence Artificielle — Université Nouveaux Horizons (UNH), Lubumbashi — 2026-2027
+Enseignant : Ass. Nathan MBAYO — Étudiant : NDALA MWENZE VICTOIRE
+Document compagnon du PDF « Signal Lent — Dossier du projet modem_G3 ». État du code décrit : 1er décembre 2026.
+
+COMMENT UTILISER CE DOCUMENT
+Ce texte explique tout le projet, du principe jusqu'aux détails du code, avec les chiffres exacts.
+Chaque partie contient : une explication pas à pas, des exemples calculés, une liste « À RETENIR » (faits précis,
+utiles pour des questions à choix multiples) et une liste « PIÈGES » (confusions fréquentes, utiles comme mauvaises
+réponses plausibles). Les valeurs mesurées ont été obtenues en exécutant le code du dossier modem_G3.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 1 — LE PROJET EN BREF
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+1.1 L'objectif
+Transmettre un fichier d'un ordinateur à un autre SANS AUCUN RÉSEAU, uniquement avec la carte son : le haut-parleur
+de l'ordinateur émetteur « joue » les octets sous forme de sons, le micro de l'ordinateur récepteur les « écoute ».
+À l'arrivée, le fichier doit être identique bit pour bit à l'original. On le prouve en comparant les empreintes
+SHA-256 des deux fichiers : si les deux empreintes sont identiques, les fichiers sont identiques.
+
+1.2 Pourquoi c'est un vrai problème de télécommunication
+Pour réussir, il faut résoudre dans l'ordre tous les problèmes d'une liaison réelle :
+  1. Réduire la taille du fichier : c'est le CODAGE SOURCE (compression).
+  2. Découper le fichier en morceaux délimités et protégés : c'est le TRAMAGE et le CONTRÔLE D'ERREURS (CRC).
+  3. Transformer les bits en son : c'est la MODULATION (ici la FSK).
+  4. Retrouver les bits dans un son bruité : c'est la DÉMODULATION.
+  5. Rendre la liaison fiable malgré les pertes : c'est l'ARQ (acquittements et réémissions).
+
+1.3 Les quatre séances
+  Séance 1 — Module 1 : codage source, trames, CRC. Test en « boucle locale », sans son.
+  Séance 2 — Module 2 : modulation FSK, transmission par le son, compatibilité Bell 103, mesure du TEB.
+  Séance 3 — Module 3 : mesure du canal, fiabilisation par ARQ, échange entre groupes.
+  Séance 4 — Exposé, démonstration avec un « fichier mystère », questions individuelles.
+Règle d'or : chaque module RÉUTILISE et COMPLÈTE le précédent, sans le réécrire.
+
+1.4 Les cinq rôles dans le groupe
+  R1 Chef de projet (planning, intégration, tests de bout en bout, démonstration)
+  R2 Codage et tramage (fichiers, compression, trames, CRC, bit stuffing, ARQ)
+  R3 Modulation (signal FSK, fréquences, rapidité de modulation, fichiers WAV)
+  R4 Démodulation (porteuse, synchronisation, décision bit par bit)
+  R5 Mesures et rapport (TEB, S/B, courbes, comparaison théorie/mesure, journal)
+L'enseignant interroge N'IMPORTE QUI sur N'IMPORTE QUELLE partie.
+
+1.5 Les paramètres du groupe G3
+  Adresse du groupe : 0x13
+  Fréquence du bit « 0 » (f0) : 2 900 Hz (transmission par l'air)
+  Fréquence du bit « 1 » (f1) : 3 100 Hz (transmission par l'air)
+  Données par trame (N) : 64 octets
+  Rapidité de modulation (R) : 300 bauds = 300 bits par seconde
+  Fréquence d'échantillonnage (fe) : 48 000 Hz → 160 échantillons par bit (48 000 / 300)
+  Mode Bell 103 (câble, test de compatibilité, échange entre groupes) : f0 = 1 070 Hz, f1 = 1 270 Hz
+  Trame pleine : 64 + 7 = 71 octets = 568 bits (avant bit stuffing)
+
+1.6 Le multiplexage fréquentiel (FDMA)
+Plusieurs groupes émettent dans la même salle. Chacun reçoit sa propre paire de fréquences : c'est l'accès multiple
+par répartition en fréquence (FDMA). Dans chaque paire, la fréquence basse représente le « 0 » et la haute le « 1 »
+(la norme Bell 202 du module 3 fait l'inverse). Tableau des groupes :
+  G1 : 0x11 — 1 070 / 1 270 Hz — N = 32 o        G5 : 0x15 — 4 700 / 4 900 Hz — N = 48 o
+  G2 : 0x12 — 2 025 / 2 225 Hz — N = 48 o        G6 : 0x16 — 5 600 / 5 800 Hz — N = 64 o
+  G3 : 0x13 — 2 900 / 3 100 Hz — N = 64 o        G7 : 0x17 — 6 500 / 6 700 Hz — N = 32 o
+  G4 : 0x14 — 3 800 / 4 000 Hz — N = 32 o        G8 : 0x18 — 7 400 / 7 600 Hz — N = 48 o
+En plus des fréquences, le champ ADRESSE des trames permet au récepteur d'ignorer les trames d'un autre groupe.
+
+1.7 Les règles imposées
+  - INTERDIT dans le code : toute bibliothèque de modem toute faite (amodem, ggwave, pyaudible…) et l'appel au
+    logiciel minimodem depuis le programme (minimodem sert seulement d'instrument de référence). Sanction : 0 à la
+    partie concernée. Conséquence : le CRC, le bit stuffing, la modulation et la démodulation sont écrits à la main.
+  - zlib (compression) reste permis : c'est du codage source, pas un modem.
+  - L'IA est autorisée si elle est DÉCLARÉE (annexe D), en présentant au moins UNE ERREUR DE L'IA détectée par un test
+    ou une mesure, puis corrigée. Chaque ligne du code doit pouvoir être expliquée à l'oral.
+
+1.8 Les jalons et le barème
+  J1 : CRC(« 123456789 ») = 0x29B1, et l'expliquer (polynôme, valeur initiale).
+  J2 : boucle locale sur un fichier imposé par l'enseignant, SHA-256 identiques, et expliquer le bit stuffing.
+  J3 : spectre FSK conforme, bande occupée.
+  J4 : compatibilité Bell 103 (signal de référence et minimodem).
+  J5 : message transmis par l'air.
+  J6 : retransmission ARQ provoquée.
+  J7 : transfert entre groupes, SHA-256.
+  Barème par jalon : A = réussi ET bien expliqué ; B = réussi, explication partielle ; C = non réussi ou non expliqué.
+  À RETENIR : un code qui marche mais qui n'est pas compris plafonne à B. L'explication pèse autant que le résultat.
+
+1.9 Les documents de suivi
+  - Fiche de prédiction A1 : remplie seule, SANS ordinateur, au début de la séance 1 ; on la compare ensuite aux
+    mesures. Elle demande par exemple : la taille en bits de 2 000 caractères, l'entropie maximale d'un octet, les
+    rendements 8N1 et 8E2, le rendement d'une trame avec votre N, ce que détecte le CRC-16, la probabilité qu'une
+    trame de n = 8 × (N + 7) bits soit erronée à p = 10⁻³, la durée de texte.txt à 300 bit/s en 8N1.
+  - Journal de laboratoire (annexe B) : une page par séance, avec un tableau Heure | Mesure | Conditions | Valeur
+    obtenue | Valeur prédite. Les mesures doivent être notées AU MOMENT où elles sont faites.
+  - Déclaration d'usage de l'IA (annexe D), avec une erreur de l'IA détectée et corrigée.
+
+À RETENIR (Partie 1)
+  - Le fichier reçu est vérifié par SHA-256.
+  - G3 : adresse 0x13, 2 900 / 3 100 Hz, N = 64 octets, 300 bauds, fe = 48 kHz.
+  - 160 échantillons par bit ; un bit dure 3,33 ms.
+  - FDMA = une bande de fréquences par groupe.
+  - Bell 103 : 1 070 / 1 270 Hz, 300 bit/s.
+PIÈGES (Partie 1)
+  - Croire que fe vaut 44 100 Hz : c'est 48 000 Hz dans ce projet.
+  - Croire que minimodem peut être appelé par le programme : c'est interdit.
+  - Croire que zlib est interdit : il est permis.
+  - Croire que la fréquence haute représente toujours le « 0 » : ici la basse = 0, la haute = 1 (Bell 202 fait l'inverse).
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 2 — LA CARTE DU PROJET (FICHIERS ET DÉPENDANCES)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+2.1 Les fichiers par module
+  MODULE 1 — Préparer les données
+    crc.py (16 lignes) : la fonction crc16(data), CRC-16/CCITT calculé bit à bit.
+    source.py (34 lignes) : entropie(data), compresser(data), decompresser(methode, data).
+    trame.py (199 lignes) : le cœur du module 1 — 8N1, 8E2, bit stuffing, trames TLM-HDLC, fichier ↔ bits.
+    mesures.py (39 lignes) : rendements théoriques et mesurés, injection d'erreurs sur 1 000 trames.
+  MODULE 2 — Modulation et son
+    modem_fsk.py (139 lignes) : le cœur du module 2 — moduler, energie, demoduler, lire_wav, ecrire_wav.
+    emettre.py (111 lignes) : transforme un message ou un fichier en son (haut-parleur) ou en fichier WAV.
+    recevoir.py (81 lignes) : décode un fichier WAV ou une écoute au micro.
+    bruiter.py (56 lignes) : ajoute un bruit gaussien à un WAV pour un rapport signal sur bruit choisi.
+    teb.py (172 lignes) : mesure le taux d'erreur binaire (TEB) et trace la courbe TEB en fonction du S/B.
+    spectre.py (67 lignes) : spectre d'un WAV, pics, bande occupée.
+  MODULE 3 — Canal et fiabilisation
+    canal.py (136 lignes) : bande passante du canal, S/B mesuré, capacité de Shannon.
+    arq.py (357 lignes) : transfert fiable d'un fichier par ARQ « stop-and-wait ».
+  OUTIL
+    mace_windu/mace_windu.py (621 lignes) : installe et diagnostique une machine avant les essais.
+  DOSSIERS DE DONNÉES
+    tests/ : texte.txt (410 octets), image.png (4 479 octets), aleatoire.bin (4 096 octets).
+    mesures/ : fichiers WAV, spectres, teb.csv, teb.png (environ 33 Mo).
+    recu/ : fichiers reçus par la boucle locale. recu_arq/ : fichiers reçus par l'ARQ.
+    journal/ : journal de laboratoire. sauvegarde_avant_correction/ : anciennes versions (preuves pour l'annexe D).
+
+2.2 Les dépendances (qui utilise qui)
+  trame.py utilise crc.py (crc16) et source.py (compresser, decompresser).
+  mesures.py utilise trame.py.
+  modem_fsk.py utilise trame.py (coder_8n1, dans son bloc principal).
+  emettre.py utilise modem_fsk.py et trame.py.
+  recevoir.py, spectre.py, canal.py utilisent modem_fsk.py.
+  teb.py utilise modem_fsk.py et trame.py.
+  arq.py utilise modem_fsk.py, source.py et trame.py.
+  mace_windu.py utilise crc.py, trame.py et modem_fsk.py.
+  RÈGLE : les dépendances descendent toujours. Le module 3 utilise le module 2, qui utilise le module 1. Jamais
+  l'inverse. C'est ce qui permet d'ajouter une séance sans casser la précédente : trame.py ne sait même pas qu'un
+  modem FSK existe.
+
+2.3 Bibliothèques externes
+  numpy (calcul, FFT), scipy (lecture des WAV), matplotlib (courbes), sounddevice (haut-parleur et micro),
+  bibliothèque standard Python : zlib (compression), hashlib (SHA-256), struct (en-tête binaire).
+
+2.4 Les trois parcours du code
+  PARCOURS A — Boucle locale, sans son (jalon J2) :
+    python trame.py tests/texte.txt → fichier_vers_bits → source.compresser → en-tête « TLM1 » (struct.pack +
+    nom_court) → construire_trame (crc16, bourrer) pour chaque bloc de 64 octets → bits_vers_fichier →
+    extraire_trames → analyser_corps → decompresser → fichier écrit dans recu/ → comparaison SHA-256.
+  PARCOURS B — Un message par le son :
+    emettre.py "Bonjour" g3 → texte en octets UTF-8 → trame.coder_8n1 (10 bits par octet) → modem_fsk.moduler →
+    sounddevice.play. Côté récepteur : recevoir.py --micro 10 g3 → enregistrer → modem_fsk.demoduler → affichage.
+    ATTENTION : ce parcours N'UTILISE PAS les trames TLM-HDLC ni le CRC ; un octet abîmé est affiché tel quel.
+  PARCOURS C — Un fichier fiable par l'ARQ :
+    arq.py envoyer tests/texte.txt g3 → preparer_blocs (compression, en-tête TLM1, blocs de 64 o) →
+    trame_vers_octets (trame TLM-HDLC + préambule 0x55 0x55) → CanalSon.emettre (coder_8n1 puis moduler) →
+    récepteur : CanalSon.ecouter → decoder_signal (demoduler puis analyser_corps) → recevoir_fichier répond ACK ou
+    NAK → assembler → fichier dans recu_arq/.
+
+À RETENIR (Partie 2)
+  - Les deux « cœurs » : trame.py (numérique) et modem_fsk.py (signal).
+  - emettre/recevoir envoient les octets en 8N1 SANS trames ni CRC ; arq.py met la trame HDLC À L'INTÉRIEUR du 8N1.
+  - Fichiers de test : texte.txt 410 o, image.png 4 479 o, aleatoire.bin 4 096 o.
+PIÈGES (Partie 2)
+  - Croire que emettre.py protège le message par un CRC : non.
+  - Croire que trame.py dépend de modem_fsk.py : c'est l'inverse.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 3 — L'ARCHITECTURE
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+3.1 Les couches
+  Codage source (source.py) : reçoit les octets du fichier, produit des octets plus courts (ou identiques).
+  Tramage et contrôle d'erreurs (trame.py, crc.py) : reçoit des octets, produit une liste de bits (fanions, CRC,
+  stuffing).
+  Liaison fiable (arq.py) : reçoit des blocs de 64 octets, produit des trames I acquittées une à une.
+  Modulation (modem_fsk.py) : reçoit une liste de bits, produit un signal (48 000 échantillons par seconde).
+  Canal (air, câble, fichier WAV) : le signal arrive affaibli, bruité, avec de l'écho.
+  Démodulation (modem_fsk.py) : reçoit un signal, produit des octets (format 8N1).
+
+3.2 Le contrat entre modules
+Entre le module 1 et le module 2, le contrat est volontairement très simple : une LISTE PYTHON DE 0 ET DE 1.
+Le module 2 n'a besoin de rien savoir des trames, le module 1 rien du son.
+
+3.3 Trois façons de mettre les bits sur le canal
+  trame.py (boucle locale) : trames TLM-HDLC en bits (fanion, corps stuffé, fanion) — protection CRC-16.
+  emettre.py / recevoir.py : octets du message en 8N1, modulés en FSK — aucune protection.
+  arq.py : trame HDLC → octets (avec préambule 0x55 0x55) → 8N1 → FSK. Protection : CRC + acquittements + réémissions.
+  Pourquoi le 8N1 dans arq.py ? Le démodulateur se resynchronise sur chaque bit de start : il retrouve le rythme au
+  début de chaque octet au lieu de le tenir pendant toute la trame. Le prix : 10 bits envoyés pour 8 bits utiles.
+
+3.4 Deux ordres de bits qui coexistent (piège classique)
+  À l'ÉMISSION, chaque octet part BIT DE POIDS FAIBLE D'ABORD (LSB first) : octets_vers_bits fait (o >> i) & 1 pour
+  i = 0 à 7.
+  Dans le CALCUL DU CRC, chaque octet est traité BIT DE POIDS FORT D'ABORD : on regarde le bit 15 du registre.
+  Ce ne sont pas des erreurs : ce sont deux conventions différentes (la ligne d'un côté, la division polynomiale de
+  l'autre). Les 2 octets du CRC sont placés POIDS FORT D'ABORD dans la trame (to_bytes(2, "big")).
+
+À RETENIR (Partie 3)
+  - Contrat entre modules : une liste de 0 et de 1.
+  - Émission LSB d'abord ; calcul du CRC MSB d'abord ; octets du CRC poids fort d'abord.
+PIÈGES (Partie 3)
+  - Croire que les bits sont émis MSB d'abord : non, LSB d'abord.
+  - Croire qu'il y a une erreur parce que le CRC se calcule MSB d'abord : c'est normal.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 4 — MODULE 1 : LE CODAGE SOURCE (source.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+4.1 L'entropie de Shannon
+L'entropie mesure la quantité MOYENNE d'information par octet. Si p(i) est la fréquence d'apparition de la valeur i
+(de 0 à 255) dans le fichier :
+      H = − somme sur i de p(i) × log2(p(i))        (unité : bits par octet)
+Valeurs extrêmes : H = 0 si le fichier ne contient qu'une seule valeur (aucune incertitude) ; H = 8 bits/octet si
+les 256 valeurs sont également probables (maximum). Un fichier aléatoire est proche de 8 ; un texte français vers 4 à 5.
+
+Comment le code la calcule (fonction entropie) :
+  1. Si les données sont vides, renvoyer 0.
+  2. Compter combien de fois apparaît chaque valeur (np.bincount sur 256 cases).
+  3. Transformer les comptes en probabilités en ignorant les valeurs absentes (comptes > 0), car log2(0) n'existe
+     pas (la limite de p·log2(p) quand p tend vers 0 vaut 0).
+  4. Appliquer la formule : −somme(p × log2(p)).
+
+4.2 La compression (zlib)
+compresser(data) compresse avec zlib au niveau 9 (le maximum). La compression est CONDITIONNELLE : si le résultat
+est plus court que l'original, la fonction renvoie (1, données compressées) ; sinon elle renvoie (0, original).
+Le premier élément (1 ou 0) est écrit dans l'en-tête du fichier transmis, pour que le récepteur sache s'il doit
+décompresser. decompresser(methode, data) ne décompresse que si methode vaut 1.
+
+4.3 Les indicateurs de compression
+  Quotient de compression : Qc = taille avant / taille après (Qc > 1 : le fichier a rétréci).
+  Taux de compression : ζc = 1 / Qc (fraction de la taille d'origine qui reste).
+  Gain de compression : Gc = (1 − ζc) × 100 % (négatif si zlib a grossi le fichier).
+
+4.4 Résultats mesurés (1er décembre)
+  texte.txt : 410 octets, H = 4,349 bits/octet, après zlib 258 octets, Qc = 1,589, Gc = +37,1 %.
+  image.png : 4 479 octets, H = 7,927 bits/octet, après zlib 4 443 octets, Qc = 1,008, Gc = +0,8 %.
+  aleatoire.bin : 4 096 octets, H = 7,947 bits/octet, après zlib 4 107 octets, Qc = 0,997, Gc = −0,3 % → envoyé brut.
+
+4.5 Pourquoi l'aléatoire et le PNG ne se compressent pas (question de l'énoncé)
+  - Un compresseur sans perte ne retire que la REDONDANCE. L'entropie mesure l'information réellement présente : à
+    8 bits par octet, il n'y a plus rien à retirer.
+  - Des octets tirés au hasard n'ont aucune description plus courte qu'eux-mêmes ; zlib y ajoute même ses propres
+    octets d'en-tête, d'où un gain négatif (le fichier grossit de 11 octets : 4 096 → 4 107).
+  - Un PNG est DÉJÀ compressé en interne par DEFLATE, l'algorithme de zlib : on recompresse une sortie de zlib.
+  - Le texte, lui, répète des lettres et des mots : environ 4,3 bits par octet, il reste de la marge.
+
+EXEMPLE CHIFFRÉ : Qc de texte.txt = 410 / 258 = 1,589 ; ζc = 1 / 1,589 = 0,629 ; Gc = (1 − 0,629) × 100 = 37,1 %.
+EXEMPLE CHIFFRÉ : taille en bits d'un fichier de 2 000 caractères ASCII étendu = 2 000 × 8 = 16 000 bits.
+
+À RETENIR (Partie 4)
+  - Entropie maximale d'un octet : 8 bits. Minimum : 0.
+  - zlib niveau 9, compression conditionnelle (drapeau 1 ou 0 dans l'en-tête).
+  - aleatoire.bin est envoyé BRUT car zlib le grossit.
+  - L'entropie est mesurée sur le fichier brut, avant compression.
+PIÈGES (Partie 4)
+  - Croire que zlib réduit toujours la taille : non (aleatoire.bin passe de 4 096 à 4 107 octets).
+  - Confondre Qc et ζc : Qc = avant/après, ζc = après/avant.
+  - Croire que l'entropie maximale d'un octet est 256 ou 1 : c'est 8 bits.
+  - Croire qu'un PNG se compresse bien : il est déjà compressé (DEFLATE).
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 5 — MODULE 1 : LE CRC (crc.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+5.1 Le principe
+Le CRC (contrôle de redondance cyclique) est un « résumé » de 16 bits calculé sur la trame. L'émetteur l'ajoute à la
+fin de la trame ; le récepteur le recalcule ; s'il ne trouve pas la même valeur, la trame a été abîmée.
+Mathématiquement, c'est le RESTE de la division du message par un POLYNÔME GÉNÉRATEUR, en arithmétique modulo 2 (où
+additionner et soustraire reviennent à faire un XOR). Le CRC DÉTECTE les erreurs ; il ne les CORRIGE pas.
+
+5.2 La variante utilisée : CRC-16/CCITT-FALSE
+  Polynôme : 0x1021, soit x^16 + x^12 + x^5 + 1 (le terme x^16 est implicite).
+  Valeur initiale du registre : 0xFFFF.
+  Aucune réflexion (les octets sont parcourus bit de poids fort d'abord). XOR final : 0x0000.
+  Valeur de contrôle : CRC(« 123456789 ») = 0x29B1 (jalon J1).
+  Autres variantes, qui ne donnent PAS 0x29B1 : X-25 (le vrai HDLC) donne 0x906E ; KERMIT donne 0x2189.
+
+5.3 L'algorithme bit à bit (fonction crc16)
+  crc ← 0xFFFF
+  pour chaque octet du message :
+      crc ← crc XOR (octet décalé de 8 bits vers la gauche)     (on place l'octet en face des 8 bits de poids fort)
+      répéter 8 fois (un tour par bit) :
+          si le bit 15 de crc vaut 1 : crc ← (crc décalé de 1 vers la gauche) XOR 0x1021  (on « soustrait » le polynôme)
+          sinon : crc ← crc décalé de 1 vers la gauche
+          crc ← crc AND 0xFFFF                                    (on garde 16 bits)
+  renvoyer crc
+
+5.4 Questions d'oral
+  - Pourquoi init = 0xFFFF et pas 0 ? Avec un registre à 0, un message composé de zéros donnerait un CRC nul, et des
+    zéros ajoutés ou perdus en tête du message ne changeraient pas le CRC : ces erreurs passeraient inaperçues.
+  - Que détecte le CRC-16 ? Toutes les erreurs simples (1 bit), toutes les erreurs doubles (2 bits), tous les paquets
+    d'erreurs de 16 bits ou moins. Au-delà, il laisse passer environ 1 trame erronée sur 2^16 = 65 536.
+  - Pourquoi placer le CRC poids fort d'abord ? Avec cet ordre, le CRC de la trame entière, CRC compris, vaut 0 :
+    propriété mathématique pratique. Le code actuel compare directement crc16(corps) au CRC reçu, ce qui revient au même.
+  - Pourquoi bit à bit et pas une table précalculée ? La boucle EST la définition mathématique : elle s'explique ligne
+    par ligne. Une table de 256 valeurs est une optimisation opaque.
+
+À RETENIR (Partie 5)
+  - Polynôme 0x1021 = x^16 + x^12 + x^5 + 1 ; init 0xFFFF ; résultat de contrôle 0x29B1.
+  - 8 tours par octet ; test du bit 15 (masque 0x8000) ; masque final 0xFFFF.
+  - Détecte 100 % des erreurs simples, doubles, et des paquets ≤ 16 bits ; laisse passer ≈ 1/65 536 du reste.
+PIÈGES (Partie 5)
+  - Croire que le CRC corrige les erreurs : il détecte seulement.
+  - Croire que la valeur initiale est 0x0000 : c'est 0xFFFF.
+  - Croire que le polynôme 0x1021 correspond à x^16 + x^15 + x^2 + 1 (c'est le CRC-16 IBM) : non, c'est x^16 + x^12 + x^5 + 1.
+  - Croire que 0x906E est la bonne valeur : c'est celle de X-25, pas celle demandée.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 6 — MODULE 1 : LE TRAMAGE (trame.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+6.1 Octets et bits
+octets_vers_bits convertit chaque octet en 8 bits, BIT DE POIDS FAIBLE D'ABORD : le bit i vaut (octet >> i) & 1.
+bits_vers_octets fait l'inverse.
+
+6.2 La transmission asynchrone 8N1
+Format 8N1 : un bit de START (0), 8 bits de données (LSB d'abord), un bit de STOP (1) → 10 bits par octet.
+« 8 » = 8 bits de données, « N » = pas de parité (None), « 1 » = un bit de stop.
+Rendement 8N1 = 8 / 10 = 80 %.
+Pourquoi la ligne au repos est-elle à 1 ? Pour que le bit de start (0) crée TOUJOURS une transition 1 → 0 que le
+récepteur peut repérer, et pour qu'une ligne coupée (tout à 0) se distingue d'une ligne au repos.
+
+EXEMPLE CHIFFRÉ — la lettre « A » :
+  « A » = 0x41 = 0100 0001 en binaire.
+  Bits de poids faible d'abord : 1 0 0 0 0 0 1 0.
+  En 8N1 : start 0 + 1 0 0 0 0 0 1 0 + stop 1 → 0 1 0 0 0 0 0 1 0 1.
+
+6.3 La variante 8E2
+Format 8E2 : start (0) + 8 bits de données + 1 bit de PARITÉ PAIRE (E = even) + 2 bits de stop (1, 1) → 12 bits.
+Rendement 8E2 = 8 / 12 = 66,67 %.
+Le bit de parité paire vaut (somme des 8 bits de données) modulo 2 : il rend PAIR le nombre total de 1 (données +
+parité). Exemple : « A » = 0x41 contient deux bits à 1 → nombre pair → parité = 0.
+Que détecte la parité ? Toute erreur portant sur un nombre IMPAIR de bits (1, 3, 5…), mais AUCUNE erreur sur 2 bits
+(deux inversions laissent la parité inchangée). C'est tout le contraste avec le CRC-16, qui détecte toutes les
+erreurs doubles.
+
+6.4 Les décodeurs 8N1 et 8E2 du code
+decoder_8n1 découpe le flot par blocs fixes de 10 bits et lève une erreur si le start n'est pas 0 ou le stop n'est
+pas 1. decoder_8e2 fait de même avec des blocs de 12 bits et vérifie aussi la parité.
+Limite : decoder_8n1 ne RECHERCHE PAS le bit de start (l'annexe E le demandait) ; il plante si le flot commence par
+des bits de repos. Dans la vraie chaîne sonore, c'est le démodulateur (modem_fsk.demoduler) qui recherche les starts.
+
+6.5 Le bit stuffing (transparence)
+Une trame est délimitée par le FANION 01111110 (0x7E). Mais les données peuvent contenir cette suite par hasard !
+Parade : après CINQ 1 consécutifs, l'émetteur insère TOUJOURS un 0. Ainsi, six 1 de suite ne peuvent plus apparaître
+dans les données : la suite 01111110 ne peut être qu'un fanion.
+Le récepteur fait l'inverse : après cinq 1, le bit suivant doit être un 0, qu'il retire. S'il trouve un 1 (six 1 de
+suite), la trame est invalide.
+Le stuffing s'applique à tout le contenu entre les fanions (de l'adresse jusqu'au CRC), JAMAIS aux fanions eux-mêmes.
+Pourquoi 0x7E comme fanion ? 01111110 se lit pareil dans les deux sens (LSB ou MSB d'abord) : aucune ambiguïté.
+
+EXEMPLE CHIFFRÉ (vecteur de l'énoncé) :
+  Avant : 0 1 1 1 1 1 1 0 1
+  Après : 0 1 1 1 1 1 0 1 0 1      (un 0 inséré après les cinq premiers 1)
+Coût du stuffing : pour des données aléatoires, environ 1 bit ajouté tous les 62 bits.
+
+6.6 La trame TLM-HDLC
+Structure : Fanion (0x7E, 1 octet) | Adresse (0x13, 1 o) | Contrôle (1 o) | Longueur (1 o) | Données (0 à 64 o) |
+CRC-16 (2 o, poids fort d'abord) | Fanion (0x7E, 1 o).
+  - 7 OCTETS DE SERVICE, fanions compris : 2 fanions + adresse + contrôle + longueur + 2 octets de CRC.
+  - Le CRC couvre de l'ADRESSE jusqu'aux DONNÉES (pas les fanions).
+  - Le bit stuffing couvre de l'adresse jusqu'au CRC.
+  - Trame pleine : 64 + 7 = 71 octets = 568 bits avant stuffing. Formule : n = 8 × (N + 7).
+  - Rendement théorique : N / (N + 7) = 64 / 71 = 90,14 %.
+  Pour d'autres groupes : N = 32 → 32/39 = 82,05 % (312 bits) ; N = 48 → 48/55 = 87,27 % (440 bits).
+
+construire_trame(controle, donnees) : assemble le corps (adresse, contrôle, longueur, données), ajoute le CRC calculé
+sur ce corps, convertit en bits LSB d'abord, applique le stuffing, et encadre de deux fanions. Elle renvoie des bits.
+
+6.7 L'octet de contrôle
+  bit 7 : type de trame — 0 = trame d'information (I), 1 = trame de supervision (S). SUPERVISION = 0x80.
+  bit 6 : « dernière trame » — DERNIERE = 0x40.
+  bit 1 : NAK (dans les trames S) — NAK = 0x02.
+  bit 0 : numéro de séquence N(S) ou N(R), alterné 0, 1, 0, 1…
+  Exemples : trame I de séquence 0 = 0x00 ; séquence 1 = 0x01 ; dernière trame de séquence 1 = 0x41 ;
+  ACK = 0x80 | N(R) ; NAK = 0x82 | N(R).
+
+6.8 La réception d'une trame (analyser_corps)
+Contrôles dans l'ordre : 1) déstuffing (six 1 de suite → rejet) ; 2) nombre de bits multiple de 8 et au moins 40 bits
+(5 octets) ; 3) CRC (on compare crc16(corps) au CRC reçu) ; 4) ADRESSE = 0x13 (sinon trame d'un autre groupe →
+rejet) ; 5) champ longueur cohérent avec la taille réelle des données. Toute anomalie → la trame est ignorée (None).
+
+extraire_trames(flot) : convertit le flot de bits en chaîne de caractères « 0101… », cherche le motif « 01111110 »
+avec str.find, analyse chaque morceau entre deux fanions. Le fanion de fin d'une trame sert de point de départ pour
+chercher la suivante.
+
+6.9 Du fichier aux bits et retour
+fichier_vers_bits(chemin) :
+  1. lit le fichier, le compresse (compression conditionnelle) ;
+  2. construit l'EN-TÊTE : magie « TLM1 » (4 o), drapeau de compression (1 o), taille d'origine (4 o, uint32
+     big-endian), taille transmise (4 o), puis le nom du fichier (0 à 18 o). Format struct : ">4sBII" + nom.
+     L'en-tête fait donc de 13 à 31 octets et tient dans une seule trame ;
+  3. découpe la charge en blocs de 64 octets ;
+  4. la PREMIÈRE trame est toujours l'en-tête ; le bit 0 du contrôle alterne 0, 1, 0, 1… ; la dernière trame porte
+     le bit 6 (0x40).
+nom_court(chemin) : raccourcit le nom du fichier à 18 octets au plus, en gardant l'extension
+(ex. Module1_Preparer_les_donnees.txt → Module1_Prepar.txt).
+bits_vers_fichier(bits) : extrait les trames ; vérifie que la dernière porte le bit « dernière » (sinon « transmission
+incomplète ») ; vérifie l'alternance des numéros (sinon « trame manquante ») ; vérifie la magie « TLM1 » et la taille
+transmise (sinon « en-tête ou taille incorrecte ») ; décompresse si nécessaire ; vérifie la taille finale ; écrit
+le fichier dans recu/. Le programme affiche les deux SHA-256 et « OK » ou « ÉCHEC ».
+
+6.10 Résultats
+Boucle locale sur texte.txt, image.png et aleatoire.bin : SHA-256 IDENTIQUES (jalon J2).
+
+À RETENIR (Partie 6)
+  - 8N1 = 10 bits (80 %) ; 8E2 = 12 bits (66,67 %).
+  - « A » = 0x41 → en 8N1 : 0 1000 0010 1.
+  - Stuffing : un 0 après CINQ 1 ; fanion 01111110 = 0x7E.
+  - 7 octets de service ; trame pleine 71 octets = 568 bits ; rendement 90,14 %.
+  - En-tête « TLM1 », format ">4sBII", 13 à 31 octets ; nom ≤ 18 octets.
+  - Contrôle : bit 7 type, bit 6 dernière (0x40), bit 1 NAK (0x02), bit 0 séquence.
+PIÈGES (Partie 6)
+  - Stuffing après SIX 1 : faux, c'est après CINQ.
+  - Le stuffing s'applique aux fanions : faux.
+  - 6 octets de service : faux, 7 (les deux fanions comptent).
+  - La parité paire détecte les erreurs doubles : faux.
+  - 8E2 = 11 bits : faux, 12 bits (start + 8 + parité + 2 stops).
+  - Le CRC couvre les fanions : faux.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 7 — MODULE 1 : LES MESURES (mesures.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+7.1 Le rendement
+Rendement = bits utiles / bits réellement émis. Le rendement « mesuré » est obtenu en COMPTANT les bits produits par
+le code, pas en réappliquant la formule.
+Mesures (sur aleatoire.bin) :
+  8N1 : théorique 80,00 %, mesuré 80,00 %.
+  8E2 : théorique 66,67 %, mesuré 66,67 %.
+  TLM-HDLC sans stuffing : théorique 90,14 %, mesuré 90,14 %.
+  TLM-HDLC avec stuffing : estimation 88,75 %, mesuré 88,83 %.
+Pour 8N1 et 8E2, mesure = théorie exactement : le surcoût asynchrone est FIXE (2 ou 4 bits par octet). Avec stuffing,
+il n'y a pas de formule exacte, car le surcoût dépend des données (environ 1 bit sur 62 pour des données aléatoires).
+
+7.2 La probabilité qu'une trame soit erronée
+Si chaque bit est inversé indépendamment avec la probabilité p, la probabilité qu'une trame de n bits contienne au
+moins une erreur vaut :   P = 1 − (1 − p)^n
+Avec n = 568 :
+  p = 10⁻⁴ → P = 5,52 %  (environ 55 trames sur 1 000)
+  p = 10⁻³ → P = 43,35 % (environ 434 sur 1 000)
+  p = 10⁻² → P = 99,67 % (environ 997 sur 1 000)
+Mesure (1 000 trames de 64 octets aléatoires par valeur de p, bits inversés au hasard, n réel ≈ 577 avec stuffing) :
+  p = 10⁻⁴ : 63 rejetées (théorie ≈ 56)
+  p = 10⁻³ : 429 rejetées (théorie ≈ 438)
+  p = 10⁻² : 998 rejetées (théorie ≈ 997)
+  Erreurs non détectées par le CRC : 0.
+Attention : mesures.py tire ses erreurs sans graine fixe, donc chaque exécution donne des chiffres un peu différents.
+Trouver 0 erreur non détectée ne prouve pas que le CRC est parfait : il en laisse passer environ 1 sur 65 536, et
+l'échantillon (3 000 trames) est trop petit pour en observer.
+
+7.3 Détecter ou délimiter
+Le CRC DÉTECTE les erreurs de contenu ; les FANIONS DÉLIMITENT la trame. Si un fanion est abîmé, la trame disparaît
+(ou se fond dans la suivante) sans que le CRC ait été consulté. Ce sont deux fonctions distinctes du tramage.
+
+À RETENIR (Partie 7)
+  - P(trame erronée) = 1 − (1 − p)^n ; à p = 10⁻³ et n = 568 : ≈ 43 %.
+  - Rendement mesuré par comptage, jamais par la formule.
+PIÈGES (Partie 7)
+  - Utiliser P = n × p partout : ce n'est qu'une approximation valable pour p très petit (à p = 10⁻² elle donnerait 568 %).
+  - Croire que 0 erreur non détectée prouve que le CRC est parfait.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 8 — MODULE 2 : LA MODULATION FSK (modem_fsk.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+8.1 Le principe de la FSK
+La FSK (Frequency Shift Keying, modulation par déplacement de fréquence) représente chaque bit par une sinusoïde de
+fréquence différente : 2 900 Hz pour un 0 et 3 100 Hz pour un 1 (mode G3). Chaque bit dure 1/300 s = 3,33 ms, soit
+160 échantillons à 48 kHz. Amplitude du signal : 0,5.
+
+8.2 La fonction moduler(bits, f0, f1)
+  1. np.repeat fabrique la fréquence voulue pour CHAQUE échantillon (160 échantillons par bit).
+  2. On ajoute 0,3 s de « 1 » (fréquence f1) AU DÉBUT : c'est la PORTEUSE, qui annonce au récepteur qu'un message
+     arrive. On ajoute 0,1 s de f1 à la FIN (la « queue »).
+  3. La PHASE EST CONTINUE : la phase est accumulée (np.cumsum de la fréquence, × 2π / fe). À chaque changement de
+     bit, la sinusoïde repart de là où elle était, SANS SAUT. Un saut de phase créerait un clic audible et
+     élargirait le spectre.
+  Formule : phase = 2π × cumsum(fréquence) / fe ; signal = 0,5 × sin(phase).
+
+8.3 Mesurer l'énergie à une fréquence (fonction energie)
+Pour savoir si une fréquence f est présente dans un morceau de signal, on le multiplie par e^(−j2πft) et on additionne
+sur la durée d'un bit : c'est une CORRÉLATION, c'est-à-dire un seul point de la transformée de Fourier. Si f est
+présente, les produits s'additionnent ; sinon ils s'annulent. L'énergie est le module au carré de cette somme.
+Astuce de la SOMME CUMULÉE : on calcule cumul = cumsum(produit) ; la somme sur la fenêtre [n, n + taille[ vaut
+cumul[n + taille] − cumul[n]. On obtient ainsi l'énergie pour TOUTES les positions de la fenêtre en une seule opération.
+Taille de la fenêtre : un bit = 160 échantillons.
+
+8.4 La démodulation (fonction demoduler), en 5 étapes
+  1. ÉNERGIES : e0 = énergie à f0, e1 = énergie à f1, sur une fenêtre glissante d'un bit. d = e1 − e0
+     (d > 0 → « 1 », d < 0 → « 0 »). Puissance = e0 + e1. Seuil = 25 % du 95e centile de la puissance.
+  2. PORTEUSE : on cherche une période de 0,1 s où f1 domine au moins 90 % du temps ET où la puissance moyenne dépasse
+     le seuil. Si rien n'est trouvé, on réessaie sur 2 bits seulement (car minimodem n'émet qu'une porteuse très courte).
+     Si toujours rien : erreur « porteuse non détectée ».
+  3. BIT DE START : comme un UART, on cherche le premier échantillon où f0 l'emporte (d < 0) : c'est le front 1 → 0.
+  4. DÉCISION : la fenêtre qui commence à l'indice n couvre [n, n + 160[. Au front, elle est à cheval sur le bit ; le
+     bit commence donc une demi-fenêtre plus loin (debut = front + taille // 2). On lit 10 valeurs de d espacées d'un
+     bit (start, 8 données, stop) ; d > 0 → 1, sinon 0. Un bit de stop différent de 1 est compté comme erreur.
+  5. OCTET : les 8 bits de données, LSB d'abord, forment l'octet. RESYNCHRONISATION : en 8N1 continu, le start suivant
+     est attendu 10 bits plus loin ; on ne le cherche qu'à ± 1/4 de bit de cet endroit, pour qu'un pic de bruit
+     pendant le stop ne décale pas toute la suite.
+Limite connue : le seuil est RELATIF (il dépend du signal reçu). Il est indépendant du volume, mais le démodulateur
+peut « trouver » un message dans du bruit pur et afficher des octets sans signification.
+
+8.5 Le spectre et la bande occupée
+Règle de Carson pour la FSK : B ≈ |f1 − f0| + 2R = 200 + 600 = 800 Hz (de 2 600 à 3 400 Hz pour G3).
+Mesure de spectre.py sur un signal de tons purs (1 s de « 0 » puis 1 s de « 1 », sans modulation) : pics à 2 900 Hz
+et 3 100 Hz, bande à −20 dB de 2 897 à 3 105 Hz = 208 Hz. Explication : sans changements rapides de bit, il n'y a pas
+d'élargissement ; c'est la VITESSE des changements de bit (R) qui élargit le spectre.
+spectre.py utilise la méthode de Welch (fenêtres de Hann de 16 384 points, résolution ≈ 2,9 Hz).
+
+EXEMPLES CHIFFRÉS
+  - Durée d'un bit : 1 / 300 = 3,33 ms.
+  - Échantillons par bit : 48 000 / 300 = 160.
+  - Durée d'un octet en 8N1 : 10 bits / 300 = 33,3 ms.
+  - Durée de texte.txt (410 octets) en 8N1 à 300 bit/s : 410 × 10 / 300 = 13,7 s (plus 0,3 s de porteuse et 0,1 s de queue).
+  - Bande occupée G3 : 200 + 2 × 300 = 800 Hz.
+
+À RETENIR (Partie 8)
+  - FSK : 0 → 2 900 Hz, 1 → 3 100 Hz ; 300 bauds ; 160 échantillons par bit ; amplitude 0,5.
+  - Porteuse 0,3 s de f1 au début, queue 0,1 s.
+  - Phase continue grâce à np.cumsum.
+  - Décision par comparaison d'énergies (corrélation), fenêtre d'un bit.
+  - Seuil : 25 % du 95e centile ; porteuse : 90 % de 0,1 s.
+  - Carson : B ≈ |f1 − f0| + 2R = 800 Hz.
+PIÈGES (Partie 8)
+  - Croire que le démodulateur compte des passages par zéro : il compare des énergies (corrélation).
+  - Croire que la phase repart de zéro à chaque bit : non, elle est continue.
+  - Croire que la bande occupée vaut seulement |f1 − f0| = 200 Hz : non, il faut ajouter 2R.
+  - Croire qu'un bit dure 300 ms ou 0,3 s : il dure 3,33 ms (0,3 s est la durée de la porteuse).
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 9 — MODULE 2 : ÉMETTRE ET RECEVOIR (emettre.py, recevoir.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+9.1 emettre.py
+Transforme un message ou un fichier en son : texte en octets (UTF-8) → coder_8n1 → moduler → 0,5 s de silence avant
+et après → joué par le haut-parleur (sounddevice) ou écrit dans un fichier WAV (option --wav).
+Commandes :
+  python emettre.py "Bonjour du groupe G3 !" g3            → joue le message à 2 900 / 3 100 Hz
+  python emettre.py "Bonjour" bell --wav mesures/test.wav  → écrit le signal Bell 103 (1 070 / 1 270 Hz) dans un WAV
+  python emettre.py --fichier tests/texte.txt g3           → émet un fichier (en 8N1, sans trames)
+Corrections du 1er décembre : une frappe accidentelle (un « q » suivi de centaines d'espaces à la ligne 61) provoquait
+une erreur de syntaxe qui empêchait toute émission ; elle a été réparée. Le fichier gère maintenant les erreurs de
+saisie (mode inconnu, nom de fichier manquant, fichier introuvable, carte son absente) avec des messages clairs, et
+lit la fréquence d'échantillonnage dans modem_fsk.py au lieu de la recopier. L'ancienne version est conservée dans
+sauvegarde_avant_correction/.
+
+9.2 recevoir.py
+Décode un fichier WAV, ou enregistre au micro puis décode. L'enregistrement est toujours sauvegardé dans mesures/.
+Commandes :
+  python recevoir.py mesures/message_G3.wav g3
+  python recevoir.py --micro 10 g3          → écoute 10 secondes
+Le NIVEAU MAXIMAL affiché est le premier diagnostic : en dessous de 0,05, le son arrive trop faible ; à 0,99 ou plus,
+le signal sature (écrêtage) ; entre 0,1 et 0,8 (idéalement 0,2 à 0,6), le réglage est bon.
+
+À RETENIR (Partie 9)
+  - 0,5 s de silence avant et après le signal dans emettre.py.
+  - Niveau idéal à la réception : crête de 0,2 à 0,6 ; écrêtage à 0,99.
+  - emettre.py n'utilise ni trames ni CRC.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 10 — MODULE 2 : BRUIT ET TAUX D'ERREUR BINAIRE (bruiter.py, teb.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+10.1 Le rapport signal sur bruit
+S/B (en dB) = 10 × log10(Psignal / Pbruit). Donc Pbruit = Psignal / 10^(S/B / 10).
+bruiter.py crée des versions bruitées d'un WAV pour S/B = +6, +3, 0, −3, −6, −9, −12 dB, avec un bruit gaussien de
+graine fixe 42 (reproductible). Si le pic dépasse 0,95, le signal et le bruit sont réduits ensemble (le S/B ne change pas).
+
+10.2 Le TEB
+TEB = nombre de bits faux / nombre de bits envoyés.
+Méthode : teb.py creer produit une séquence connue de 1 250 octets (10 000 bits, graine 2026) et son WAV (mode Bell 103
+par défaut) ; bruiter.py ajoute le bruit ; teb.py mesurer démodule chaque WAV bruité et compte les erreurs.
+Le RÉALIGNEMENT est essentiel : si un seul octet est perdu, tous les octets suivants sont décalés, et une comparaison
+naïve trouverait la moitié des bits faux (TEB ≈ 0,5) alors que les décisions bit par bit étaient bonnes. teb.py aligne
+les deux suites avec difflib (SequenceMatcher) ; chaque octet perdu compte pour 8 bits faux.
+
+10.3 Résultats (1er décembre, code actuel, 10 000 bits)
+  S/B +6, +3, 0, −3 dB : 0 erreur.
+  S/B −6 dB : 69 erreurs → TEB = 0,0069 (1 octet perdu).
+  S/B −9 dB : 462 erreurs → TEB = 0,0462 (13 octets perdus).
+  S/B −12 dB : 3 092 erreurs → TEB = 0,309 (237 octets perdus).
+Attention : le fichier teb.csv du 26 novembre (9, 369 et 3 000 erreurs à −6, −9 et −12 dB) vient d'une version
+antérieure du démodulateur ; il faut remesurer avant de reporter la courbe dans le rapport.
+
+10.4 Pourquoi ça marche encore à S/B négatif ?
+Le bruit est réparti sur toute la bande 0 à 24 kHz (la moitié de fe), alors que le démodulateur n'écoute qu'environ
+300 Hz autour de chaque fréquence (la largeur d'un bit). Il ne « voit » donc qu'environ 1/80 du bruit : gain de
+10 × log10(24 000 / 300) = 10 × log10(80) ≈ 19 dB. Formule : Eb/N0 = S/B × (fe/2) / R.
+Théorie de la FSK non cohérente avec tons orthogonaux : TEB = 0,5 × exp(−Eb / 2N0). Les tons G3 (200 Hz d'écart à
+300 bauds) ne sont pas orthogonaux, donc la mesure est un peu moins bonne que cette courbe.
+
+À RETENIR (Partie 10)
+  - S/B (dB) = 10 log10(Ps / Pb).
+  - 10 000 bits de test, graine 2026 ; bruit graine 42 ; S/B de +6 à −12 dB.
+  - 0 erreur jusqu'à −3 dB ; TEB 0,0069 à −6 dB.
+  - Réalignement par difflib ; un octet perdu = 8 bits faux.
+  - Gain de traitement ≈ 19 dB (rapport 80).
+PIÈGES (Partie 10)
+  - Croire qu'un S/B négatif rend toute transmission impossible.
+  - Comparer les octets sans réalignement (TEB faussement proche de 0,5).
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 11 — MODULE 3 : LE CANAL (canal.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+  canal.py bruit : crée 5 s de bruit blanc (gaussien, écart-type 0,15, graine 2026). Un bruit blanc contient toutes les
+  fréquences à la même puissance.
+  canal.py jouer fichier.wav : le joue par le haut-parleur.
+  canal.py bande fichier.wav : à partir du bruit blanc ENREGISTRÉ par l'autre PC, calcule la bande passante du canal
+  (haut-parleur + air + micro) à −3 dB et à −10 dB (spectre de Welch, lissage sur 100 Hz).
+  canal.py sb silence.wav signal.wav : S/B = (P(enregistrement du signal) − P(silence)) / P(silence), sur toute la bande
+  et sur la bande du modem 2 600–3 400 Hz.
+  canal.py shannon B S/B : capacité de Shannon C = B × log2(1 + S/B).
+EXEMPLE CHIFFRÉ : B = 3 000 Hz, S/B = 20 dB (soit un rapport de 100) → C = 3 000 × log2(101) ≈ 19 975 bit/s.
+La capacité de Shannon est le débit maximal théorique SANS ERREUR dans une bande B avec un S/B donné. Nos 300 bit/s
+en sont très loin : la FSK binaire choisit la robustesse et la simplicité, pas l'efficacité.
+
+À RETENIR (Partie 11)
+  - C = B × log2(1 + S/B) ; 20 dB = rapport 100.
+  - Bande du modem G3 : 2 600 – 3 400 Hz.
+PIÈGES (Partie 11)
+  - Mettre S/B en dB directement dans la formule de Shannon : il faut le rapport linéaire (20 dB → 100).
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 12 — MODULE 3 : L'ARQ STOP-AND-WAIT (arq.py)
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+12.1 Le principe
+Le canal acoustique perd et abîme des trames. L'ARQ (Automatic Repeat reQuest) rend la liaison fiable : l'émetteur
+envoie UNE trame, se tait, et attend la réponse du récepteur avant de continuer. Un seul parle à la fois :
+c'est du SEMI-DUPLEX. Variante utilisée : STOP-AND-WAIT (« envoyer et attendre »).
+
+12.2 Les règles (et leur traduction dans le code)
+  1. ÉMETTRE : porteuse + préambule 0x55 0x55 (01010101, séquence alternée) + trame I de numéro N(S).
+     trame_vers_octets(controle, bloc) ; N(S) = i % 2 (0, 1, 0, 1…).
+  2. ACQUITTER : si le CRC est correct, le récepteur répond par une trame S (de longueur 0) dont N(R) = numéro de la
+     PROCHAINE trame attendue. ACK = SUPERVISION | V(R) = 0x80 | N(R).
+  3. RÉÉMETTRE : sur NAK, ACK erroné, ou silence après 3 s → même trame. DELAI = 3,0 s ; l'émetteur attend
+     délai + 1 s pour entendre l'ACK en entier.
+  4. ABANDONNER : après 5 tentatives sur la même trame (ESSAIS = 5) → erreur « ABANDON ».
+  5. DOUBLON : une trame déjà reçue (N(S) différent de V(R)) est ACQUITTÉE mais PAS écrite une seconde fois.
+  BASCULEMENT = 0,3 s : le récepteur attend 0,3 s avant de répondre, pour laisser l'émetteur passer en écoute.
+  NAK = SUPERVISION | NAK | V(R) = 0x82 | N(R) : envoyé quand une trame a été entendue mais avec un CRC faux.
+  Le récepteur attend la première trame jusqu'à 120 s ; après la dernière trame, il reste à l'écoute 3 × 3 + 5 = 14 s
+  au cas où son dernier ACK se serait perdu (l'émetteur renverrait alors la trame, traitée comme un doublon).
+
+12.3 Pourquoi un numéro de séquence sur UN SEUL bit suffit
+En stop-and-wait, il n'y a jamais plus d'une trame en attente. Il suffit de distinguer « la nouvelle » de « la même
+qu'avant ». Le récepteur garde V(R), le numéro attendu ; il répond toujours avec N(R) = V(R).
+
+12.4 Scénario commenté
+  Émetteur → I(0) (en-tête) → reçue, V(R) passe de 0 à 1 → ACK(1).
+  Émetteur → I(1) → perdue en route → 3 s sans réponse → réémission.
+  Émetteur → I(1) (2e essai) → CRC faux → NAK(1) → réémission.
+  Émetteur → I(1) (3e essai) → acceptée, V(R) passe de 1 à 0 → ACK(0), mais cet ACK est perdu.
+  Émetteur → 3 s sans réponse → I(1) (4e essai) → doublon : acquitté ACK(0), pas réécrit.
+
+12.5 Les deux canaux du code
+envoyer_fichier et recevoir_fichier ne savent pas à quel canal ils parlent : ils appellent seulement canal.emettre(),
+canal.ecouter() et canal.horloge().
+  CanalSon : vraie carte son. ecouter() garde les 8 dernières secondes de son et tente un décodage toutes les 0,3 s ;
+  il rend la main dès qu'une trame (bonne ou abîmée) est décodée.
+  CanalSimule : pour tester sur un seul PC ; le signal est réellement modulé puis démodulé, transmis par une file en
+  mémoire, avec des pertes au hasard (--perte) et du bruit (--sb) ; le temps est accéléré (facteur 0,2).
+
+12.6 Le TTD
+TTD (taux de transfert des données) = bits utiles / durée totale du transfert.
+
+12.7 Résultats de la simulation (texte.txt, 410 octets, 6 trames)
+  Aucune perte, sans bruit : 6 émissions, 0 retransmission, TTD = 180,9 bit/s (60 % de 300), SHA-256 identiques.
+  20 % de pertes, S/B 0 dB : 10 émissions, 4 retransmissions, TTD = 74,2 bit/s (25 %), SHA-256 identiques.
+  30 % de pertes, S/B −6 dB : abandon à la trame 5 (règle des 5 essais) — comportement prévu, pas un bug.
+Pourquoi seulement 60 % même sans erreur ? Il faut compter le 8N1, les octets de service, la porteuse, les ACK et les
+temps d'attente du semi-duplex.
+
+Commandes :
+  PC récepteur (en premier) : python arq.py recevoir g3
+  PC émetteur : python arq.py envoyer tests/texte.txt g3
+  Simulation sur un PC : python arq.py simuler tests/texte.txt --perte 0.2 --sb 0 --graine 1
+
+À RETENIR (Partie 12)
+  - Stop-and-wait, semi-duplex, 1 bit de séquence.
+  - Délai 3 s ; 5 essais ; basculement 0,3 s ; préambule 0x55 0x55.
+  - ACK = 0x80 | N(R) ; NAK = 0x82 | N(R) ; N(R) = numéro de la PROCHAINE trame attendue.
+  - Doublon : acquitté mais pas réécrit.
+  - TTD = bits utiles / durée ; 180,9 bit/s sans erreur (60 %).
+PIÈGES (Partie 12)
+  - Croire que N(R) est le numéro de la trame qu'on vient de recevoir : c'est celui de la PROCHAINE attendue.
+  - Croire qu'un doublon est ignoré sans réponse : il est acquitté (sinon l'émetteur réémettrait sans fin).
+  - Croire que l'abandon à 30 % de pertes est un bug : c'est la règle des 5 essais.
+  - Croire que le stop-and-wait est full-duplex : il est semi-duplex.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 13 — LES ESSAIS RÉELS : PAR L'AIR ET PAR CÂBLE
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+13.1 Ce qui s'est passé le 1er décembre (PC Windows et Mac)
+  12:07 — PC Windows seul (émettre et écouter en même temps) : niveau 0,02, rien de capté. Cause probable :
+          l'annulation d'écho de Windows retire le son joué par le PC lui-même.
+  12:23 — ARQ Windows → Mac par l'air : le Mac envoie 14 NAK, Windows affiche « rien après 3 s » ×5 puis abandonne.
+          Causes : le micro du PC n'entend pas le Mac ; le démodulateur du Mac décode du bruit.
+  12:34 — Message Windows → Mac par l'air : niveau 0,89, 53 octets illisibles. Le son arrive, mais brouillé par l'écho.
+  Ensuite — PC rapprochés : message reçu. Distance augmentée : message de plus en plus abîmé.
+
+13.2 Pourquoi la distance casse la transmission : l'ÉCHO
+Un bit ne dure que 3,3 ms. Le son rebondit sur les murs, la table, l'écran : ces échos arrivent avec quelques
+millisecondes de retard et se superposent au bit suivant (interférence entre symboles). Comme les deux fréquences ne
+sont séparées que de 200 Hz (moins que la rapidité de 300 bauds), elles ne sont pas « orthogonales » sur la durée
+d'un bit : le démodulateur les distingue mal dès que le signal est déformé. Plus les PC sont éloignés, plus le son
+direct s'affaiblit par rapport aux échos.
+Simulation avec le vrai démodulateur : écho de 0, 2 ou 5 ms → message intact ; écho de 10 ms ou plus → message perdu.
+Autres perturbations testées sans effet : bruit de fond avant et après le message, claquement fort, décalage
+d'horloge de 0,1 % entre cartes son.
+
+13.3 Les solutions
+  - Par l'air : 10 à 30 cm, haut-parleur tourné vers le micro, volume réglé pour une crête de 0,2 à 0,6.
+  - Par CÂBLE JACK (sortie casque → entrée micro), en mode bell : plus d'écho. Sur Mac et la plupart des portables,
+    la prise est combinée casque + micro : il faut un séparateur (« splitter TRRS ») ou une carte son USB.
+  - Par fichier WAV : emettre.py … --wav puis recevoir.py fichier.wav. Autorisé par l'énoncé pour le test Bell 103 et
+    l'échange entre groupes.
+  - Un câble USB DIRECT entre deux PC n'est PAS une solution : il transporte des données numériques, pas du son, et
+    contourne le but du projet (« sans aucun réseau, uniquement la carte son »). En revanche, une CARTE SON USB avec
+    un câble jack est une bonne solution (le son passe bien par une carte son).
+
+À RETENIR (Partie 13)
+  - L'écho (≥ 10 ms) détruit des bits de 3,3 ms ; le câble supprime l'écho.
+  - Distance conseillée par l'air : 10 à 30 cm ; crête 0,2 à 0,6.
+PIÈGES (Partie 13)
+  - Croire qu'il suffit de monter le volume : plus fort = plus d'écho et risque d'écrêtage.
+  - Croire qu'un câble USB direct est autorisé : non.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 14 — L'OUTIL mace_windu
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+mace_windu/mace_windu.py prépare une autre machine pour les essais. Il fonctionne même si rien n'est installé (au
+démarrage, il n'utilise que la bibliothèque standard de Python). Six étapes :
+  1. Python : version 3.9 au minimum.
+  2. Dossier modem_G3 : fichiers présents ; fautes de syntaxe repérées dans les .py (il a retrouvé le « q » de la
+     ligne 61 d'emettre.py dans l'ancienne version).
+  3. Bibliothèques : numpy, scipy, matplotlib, sounddevice ; installation proposée (pip, --user, ensurepip).
+  4. Code sans son : CRC 0x29B1, boucle locale SHA-256, FSK g3 et bell en mémoire.
+  5. Carte son : haut-parleur, micro (muet ? non autorisé ?), essai par l'air sur la machine.
+  6. Bilan : « MACHINE PRÊTE » ou liste des problèmes, rapport écrit dans mace_windu/rapports/.
+Outils de réglage à deux PC : « tonalite g3 30 » (PC qui émet : f0 et f1 en alternance pendant 30 s) et
+« niveau g3 30 » (PC qui reçoit : vu-mètre en direct, viser « BON réglage »).
+Essais : machine Windows prête ; Python vide → 4 bibliothèques installées seules en 2 min 20 ; copie cassée →
+fichier manquant et faute de frappe signalés.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 15 — LIMITES CONNUES ET PISTES D'AMÉLIORATION
+══════════════════════════════════════════════════════════════════════════════════════════════
+
+15.1 Écarts avec le squelette imposé (annexe E)
+L'annexe E impose des noms et signatures de fonctions. Le code fonctionne mais n'utilise pas ces noms :
+  imposé crc16_ccitt(donnees, init=0xFFFF) → code : crc16(data), init fixe.
+  imposé lire_octets(chemin) → absent.
+  imposé compresser(donnees) -> bytes → code : renvoie (méthode, octets).
+  imposé construire_entete(...) → intégré à fichier_vers_bits.
+  imposé octet_vers_bits_8N1 / _8E2 (un octet) → code : coder_8n1 / coder_8e2 (des octets).
+  imposé bits_8N1_vers_octets avec recherche du start → code : decoder_8n1 par blocs, sans recherche.
+  imposé bit_stuffing / bit_destuffing → code : bourrer / debourrer.
+  imposé construire_trame(adr, ctrl, donnees) -> bytes → code : construire_trame(controle, donnees) renvoie des bits.
+  imposé extraire_trames -> list[dict] → code : liste de (contrôle, données).
+  imposé moduler(bits, f0, f1, R, fe=48000) → code : moduler(bits, f0, f1, porteuse, queue).
+  imposé ajouter_bruit(signal, sb_db) → remplacé par bruiter.py.
+  envoyer_fichier / recevoir_fichier → conformes.
+
+15.2 Autres points
+  - Le démodulateur trouve un « message » dans du bruit pur (seuil relatif) → en ARQ, NAK intempestifs (14 NAK pour
+    5 émissions). Piste : seuil absolu, ou exiger le préambule 0x55 0x55 avant d'analyser.
+  - Sensibilité à l'écho (fenêtre d'un bit, tons écartés de 200 Hz) → portée de quelques dizaines de cm.
+  - mesures.py porte le même nom que le module de l'enseignant (fourni/mesures.py) → conflit ; renommer (tableaux.py).
+  - mesures.py sans graine → chiffres non reproductibles.
+  - Les rejets ne sont pas ventilés par cause (CRC faux, fanion abîmé…).
+  - bruiter.py coupe le chemin sur « / » seulement → sous Windows (mesures\x.wav), fichiers créés au mauvais endroit.
+  - teb.csv du 26/11 obsolète → remesurer.
+  - Ménage avant rendu : .DS_Store (Mac), 33 Mo de WAV, recu/ et recu_arq/.
+
+15.3 Erreurs de l'IA documentées (pour l'annexe D)
+  - Estimations de gain de compression fausses (détectées par la mesure).
+  - Littéral bytes invalide dans un test (détecté par l'exécution du test).
+  - Valeur 0xBB6A présentée comme générale alors qu'elle dépend du message (détectée par calcul).
+  - Démodulateur corrigé : avant la correction, un octet perdu décalait toute la suite (TEB ≈ 0,5) ; détecté par la
+    mesure du TEB ; l'ancienne version est dans sauvegarde_avant_correction/.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 16 — GUIDE DES COMMANDES
+══════════════════════════════════════════════════════════════════════════════════════════════
+(Depuis le dossier modem_G3 ; sous Windows, « py » remplace « python » si « python » ouvre le Microsoft Store.)
+  Préparer une machine : python mace_windu/mace_windu.py
+  Jalon J1 : python crc.py
+  Jalon J2 : python trame.py tests/texte.txt tests/image.png tests/aleatoire.bin
+  Entropie et compression : python source.py tests/texte.txt tests/image.png tests/aleatoire.bin
+  Rendements et erreurs : python mesures.py
+  WAV de test et spectre : python modem_fsk.py, puis python spectre.py mesures/spectre_G3.wav
+  Courbe du TEB : python teb.py creer ; python bruiter.py mesures/sequence_test.wav ; python teb.py mesurer
+  Message par l'air : récepteur python recevoir.py --micro 10 g3 ; émetteur python emettre.py "Bonjour" g3
+  Message par câble : même chose en mode bell
+  Fichier fiable : récepteur python arq.py recevoir g3 ; émetteur python arq.py envoyer tests/texte.txt g3
+  ARQ simulé : python arq.py simuler tests/texte.txt --perte 0.2 --sb 0 --graine 1
+  Canal : python canal.py bruit | jouer | bande | sb | shannon 3000 20
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 17 — PRÉPARER L'ORAL : QUESTIONS PROBABLES ET RÉPONSES COURTES
+══════════════════════════════════════════════════════════════════════════════════════════════
+  Q. Pourquoi la ligne au repos est-elle à 1 en asynchrone ?
+  R. Pour que le bit de start (0) crée toujours une transition 1 → 0, et qu'une ligne coupée (tout à 0) se distingue du repos.
+  Q. À quoi sert le bit stuffing ?
+  R. À garantir que le fanion 01111110 n'apparaît jamais dans les données : après cinq 1, on insère un 0.
+  Q. Pourquoi 0x7E comme fanion ?
+  R. 01111110 se lit pareil LSB ou MSB d'abord : aucune ambiguïté d'ordre des bits.
+  Q. Expliquez le polynôme et la valeur initiale du CRC.
+  R. x^16 + x^12 + x^5 + 1 = 0x1021 ; le CRC est le reste d'une division modulo 2 ; init 0xFFFF pour détecter les zéros
+     ajoutés ou perdus en tête.
+  Q. Pourquoi le rendement HDLC est-il de 90,14 % ?
+  R. 64 octets utiles sur 71 émis : 2 fanions, adresse, contrôle, longueur, 2 octets de CRC.
+  Q. Pourquoi le rendement avec stuffing est-il plus bas ?
+  R. Chaque suite de cinq 1 ajoute un bit ; environ 1 bit sur 62 pour des données aléatoires.
+  Q. Pourquoi aleatoire.bin ne se compresse-t-il pas ?
+  R. Entropie ≈ 8 bits/octet : aucune redondance ; zlib ajoute même son en-tête.
+  Q. Qu'est-ce que la phase continue ?
+  R. La phase est accumulée d'un bit à l'autre : pas de saut, donc pas de clic et un spectre plus étroit.
+  Q. Comment le récepteur décide-t-il si un bit vaut 0 ou 1 ?
+  R. Il mesure l'énergie à f0 et à f1 sur la durée d'un bit (corrélation) et choisit la plus grande.
+  Q. Pourquoi la transmission fonctionne-t-elle encore à S/B = −3 dB ?
+  R. Le bruit couvre 0–24 kHz mais le démodulateur n'écoute qu'environ 300 Hz : gain d'environ 19 dB.
+  Q. Que se passe-t-il si un ACK est perdu ?
+  R. L'émetteur réémet la même trame après 3 s ; le récepteur la reconnaît comme doublon, l'acquitte sans la réécrire.
+  Q. Pourquoi un numéro de séquence sur 1 bit suffit-il ?
+  R. En stop-and-wait, une seule trame est en attente : il suffit de distinguer « nouvelle » et « répétée ».
+  Q. Pourquoi la transmission par l'air échoue-t-elle à distance ?
+  R. L'écho de la pièce (≥ 10 ms) recouvre des bits de 3,3 ms ; le câble supprime l'écho.
+  Q. Quelle différence entre détecter et délimiter ?
+  R. Le CRC détecte les erreurs de contenu ; les fanions délimitent la trame. Un fanion abîmé fait disparaître la trame.
+  Q. Combien de temps faut-il pour envoyer texte.txt à 300 bit/s en 8N1 ?
+  R. 410 × 10 / 300 ≈ 13,7 s (plus la porteuse de 0,3 s et la queue de 0,1 s).
+  Q. Quelle est la bande occupée par le signal G3 ?
+  R. Environ 800 Hz (règle de Carson : |f1 − f0| + 2R), soit de 2 600 à 3 400 Hz.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 18 — GLOSSAIRE
+══════════════════════════════════════════════════════════════════════════════════════════════
+  8N1 / 8E2 : formats asynchrones — 8 bits de données, sans parité ou avec parité paire, 1 ou 2 bits de stop.
+  ACK / NAK : accusé de réception positif (trame bien reçue) / négatif (trame reçue mais abîmée).
+  ARQ : Automatic Repeat reQuest, fiabilisation par acquittements et réémissions.
+  Bande occupée : largeur du spectre utilisée par le signal (≈ 800 Hz pour G3).
+  Bell 103 : norme de modem à 300 bit/s ; 1 070 / 1 270 Hz.
+  Bit stuffing : insertion d'un 0 après cinq 1 consécutifs (transparence).
+  Capacité de Shannon : débit maximal sans erreur, C = B log2(1 + S/B).
+  CRC : contrôle de redondance cyclique, reste d'une division polynomiale ajouté à la trame.
+  Écrêtage : saturation du signal (niveau ≥ 0,99), qui le déforme.
+  Entropie : quantité moyenne d'information par symbole, en bits par octet.
+  FDMA : accès multiple par répartition en fréquence (une bande par groupe).
+  Fanion : octet 01111110 (0x7E) qui marque le début et la fin d'une trame.
+  FSK : Frequency Shift Keying, un bit = une fréquence.
+  LSB / MSB : bit de poids faible / de poids fort.
+  Phase continue : la sinusoïde n'a pas de saut aux changements de bit.
+  Porteuse : 0,3 s de fréquence f1 avant le message, pour que le récepteur se prépare.
+  Rendement : bits utiles / bits émis.
+  S/B : rapport signal sur bruit, en décibels.
+  Semi-duplex : les deux parties parlent à tour de rôle.
+  SHA-256 : fonction de hachage ; deux fichiers ont la même empreinte s'ils sont identiques bit pour bit.
+  Stop-and-wait : ARQ le plus simple ; une trame, puis on attend sa réponse.
+  TEB : taux d'erreur binaire, bits faux / bits envoyés.
+  TTD : taux de transfert des données, bits utiles / durée totale.
+  UART : circuit de transmission série asynchrone (start, données, stop).
+  Welch (méthode de) : spectre moyen calculé sur des morceaux de signal fenêtrés qui se chevauchent.
+
+
+══════════════════════════════════════════════════════════════════════════════════════════════
+PARTIE 19 — FICHE DES NOMBRES À CONNAÎTRE PAR CŒUR
+══════════════════════════════════════════════════════════════════════════════════════════════
+  0x13 ............. adresse du groupe G3
+  2 900 / 3 100 Hz . fréquences du 0 et du 1 (G3, par l'air)
+  1 070 / 1 270 Hz . fréquences Bell 103
+  300 .............. bauds (bits par seconde)
+  3,33 ms .......... durée d'un bit
+  48 000 Hz ........ fréquence d'échantillonnage
+  160 .............. échantillons par bit
+  0,3 s / 0,1 s .... porteuse au début / queue à la fin
+  0,5 .............. amplitude du signal ; 0,5 s de silence autour dans emettre.py
+  64 ............... octets de données par trame (N)
+  7 ................ octets de service (fanions compris)
+  71 / 568 ......... octets / bits d'une trame pleine
+  90,14 % .......... rendement d'une trame pleine (64/71)
+  80 % / 66,67 % ... rendements 8N1 / 8E2
+  0x7E = 01111110 .. fanion
+  5 ................ nombre de 1 consécutifs avant l'insertion d'un 0 (stuffing)
+  0x1021 ........... polynôme du CRC (x^16 + x^12 + x^5 + 1)
+  0xFFFF ........... valeur initiale du CRC
+  0x29B1 ........... CRC de « 123456789 » (jalon J1)
+  1 / 65 536 ....... proportion d'erreurs non détectées par le CRC-16 (au-delà des cas garantis)
+  18 ............... longueur maximale du nom de fichier dans l'en-tête
+  13 à 31 .......... taille de l'en-tête « TLM1 » en octets
+  0x40 / 0x80 / 0x02  bits DERNIÈRE / SUPERVISION / NAK de l'octet de contrôle
+  0x55 0x55 ........ préambule de l'ARQ
+  3 s / 5 / 0,3 s .. délai / essais / basculement de l'ARQ
+  800 Hz ........... bande occupée (Carson)
+  19 dB ............ gain de traitement du démodulateur (rapport 80)
+  43,35 % .......... probabilité qu'une trame de 568 bits soit erronée à p = 10⁻³
+  180,9 bit/s ...... TTD de l'ARQ simulé sans erreur (60 % de 300)
+  10 ms ............ durée d'écho à partir de laquelle le message est perdu (simulation)

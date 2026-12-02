@@ -1,0 +1,13 @@
+# Travail d'un autre groupe : ne pas publier
+GROUPE 2/
+MODULE 3 DU GROUPE 2.zip
+
+# Archives en double des dossiers
+*.zip
+
+# Fichiers techniques
+__pycache__/
+*.pyc
+.claude/
+recu/
+recu_arq/

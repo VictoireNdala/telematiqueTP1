@@ -1,0 +1,6 @@
+La télématique associe les télécommunications et l'informatique.
+Un modem module les données numériques pour les adapter au canal.
+Le codage source réduit la redondance avant la transmission.
+Le tramage découpe le fichier en blocs que le récepteur peut délimiter.
+Le contrôle de redondance cyclique permet de détecter les erreurs.
+Dans notre projet, le haut-parleur émet et le microphone reçoit.

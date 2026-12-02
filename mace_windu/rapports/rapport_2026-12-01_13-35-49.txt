@@ -1,0 +1,32 @@
+mace_windu — 2026-12-01_13-35-49 — Windows 11
+Python : C:\Users\Admin\AppData\Local\Programs\Python\Python312\python.exe
+
+OK        Python : 3.12.8
+OK        Fichiers du projet : 7 fichiers présents
+OK        Syntaxe des .py : aucune erreur
+OK        numpy : 2.5.4
+OK        scipy : 1.18.1
+OK        matplotlib : 3.11.2
+OK        sounddevice : 0.5.6
+OK        CRC-16 de 123456789 : 0x29B1
+OK        Boucle locale texte.txt : SHA-256 identiques
+OK        FSK g3 en mémoire : 2900/3100 Hz, reçu b'Bonjour du groupe G3 !'
+OK        FSK bell en mémoire : 1070/1270 Hz, reçu b'Bonjour du groupe G3 !'
+OK        Sortie par défaut : Speakers (2- Realtek High Defin
+OK        Entrée par défaut : Microphone (2- Realtek High Def
+OK        Haut-parleur : tonalité entendue
+OK        Micro (silence) : bruit de fond : crête 0.004, efficace 0.0009
+OK        Micro (voix) : crête 0.149 (le micro réagit)
+ATTENTION Essai par l'air (même machine) : son reçu mais message abîmé (écho de la pièce, distance) ; crête 0.01, part du signal FSK 83%, WAV : air_meme_machine.wav
+
+MACHINE PRÊTE
+
+Test à deux PC (terminaux ouverts dans modem_G3) :
+  Réglage   PC qui émet  : py mace_windu/mace_windu.py tonalite g3 30
+            PC qui reçoit: py mace_windu/mace_windu.py niveau g3 30
+  Message   PC qui reçoit: py recevoir.py --micro 10 g3
+            PC qui émet  : py emettre.py "Bonjour du groupe G3 !" g3
+  Fichier   PC qui reçoit: py arq.py recevoir g3
+            PC qui émet  : py arq.py envoyer tests/texte.txt g3
+Par l'air : 10 à 30 cm, crête 0,2 à 0,6. Au-delà, l'écho de la pièce
+abîme les bits : utilisez alors un câble jack et le mode bell.
