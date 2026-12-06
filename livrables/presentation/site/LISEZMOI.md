@@ -3,6 +3,9 @@
 ## Ouvrir
 Double-cliquer sur `index.html` (Chrome ou Edge). Aucune connexion n'est nécessaire : les bibliothèques sont dans `vendor/`.
 
+En ligne : https://victoirendala.github.io/telematiqueTP1/ (republié automatiquement par
+`.github/workflows/pages.yml` à chaque push sur `main` qui modifie ce dossier).
+
 ## Pendant l'exposé
 | Touche | Action |
 |---|---|

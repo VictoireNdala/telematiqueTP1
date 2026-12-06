@@ -1,0 +1,36 @@
+# Publie le site de présentation (livrables/presentation/site) sur GitHub Pages.
+# Seul ce dossier est mis en ligne : le reste du dépôt n'est pas servi.
+name: Publier le site de présentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "livrables/presentation/site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; la plus récente l'emporte.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: livrables/presentation/site
+      - id: deploiement
+        uses: actions/deploy-pages@v4
