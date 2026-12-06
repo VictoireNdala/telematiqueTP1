@@ -36,14 +36,6 @@
     t5: 0.9, s10: 1.3, s11: 1.8,
   };
   const T = 0.9;   // durée d'une transition entre deux pages (hauteurs d'écran)
-  // annonces en gare : le lore du tronçon en cours (aucune valeur de mesure ici)
-  const ANNONCES = {
-    marielle: "Ligne 0x13, tronçon rouge. Opératrice : TSHISHIJ MWAMBA MARIELLE. Prochains arrêts : Le Départ, Le Défi, Le Plan de ligne. Ni câble ni Wi-Fi sur cette ligne : le fichier voyage par le son.",
-    enock: "Tronçon bleu. Opérateur : MUTOMBO MUSAKA DIKONZO ENOCK. Arrêts : Le Verrou, Le Chant. Chaque trame est scellée par un CRC-16 avant le départ. Le 0 se chante à 2 900 Hz, le 1 à 3 100 Hz.",
-    harmony: "Tronçon ocre. Opératrice : MASANGU DYANGU HARMONY. Arrêts : Le Chef de gare, L'Express. Trame perdue ? Renvoi après 3 secondes, 5 tentatives au plus.",
-    rebecca: "Tronçon vert. Opératrice : KATSHAK A KAPEND REBECCA. Arrêts : L'Arpenteur, La Cathédrale des échos. On mesure la voie avant de la juger.",
-    victoire: "Tronçon ivoire. Opératrice : NDALA MWENZE VICTOIRE. Arrêts : Le Carnet de bord, L'Arrivée. Terminus : les deux empreintes SHA-256 doivent être identiques.",
-  };
   const M = window.MESURES || {};
   const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const avecGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
@@ -51,7 +43,7 @@
   let lenis = null;          // défilement adouci (absent si mouvement réduit)
   const scenes = [];         // par page : { st (ScrollTrigger), tin, d }
   const montee = () => scenes.length === PAGES.length;   // scènes épinglées en place ?
-  let vitesse = 0;           // vitesse du défilement en px/s (annonces, inclinaison)
+  let vitesse = 0;           // vitesse du défilement en px/s (inclinaison des titres)
   const vh = (f) => () => f * innerHeight;      // valeur recalculée au redimensionnement
 
   /* ------------------------------------------------------------ mesures (window.MESURES) */
@@ -178,38 +170,6 @@
       });
     });
   }
-
-  /* ------------------------------------------------------------ annonces en gare (bandeau du bas) */
-  const piste = document.querySelector(".annonces__piste");
-  const textesAnnonce = [...document.querySelectorAll(".annonces__texte")];
-  let membreAnnonce = null;
-  let annonceX = 0;
-  let largeurAnnonce = 1;
-  function annoncer(membre) {
-    if (membre === membreAnnonce) return;
-    membreAnnonce = membre;
-    const t = ANNONCES[membre];
-    textesAnnonce.forEach((s) => (s.textContent = `${t}     ♪ ${t}     ♪ ${t}`));
-    largeurAnnonce = textesAnnonce[0].offsetWidth || 1;
-  }
-  addEventListener("resize", () => (largeurAnnonce = textesAnnonce[0].offsetWidth || 1));
-  function defilerAnnonces(dt) {
-    if (document.body.classList.contains("fige")) return;
-    // vitesse de base + vitesse du défilement : l'annonce accélère, et recule si l'on remonte
-    const v = -70 - gsap.utils.clamp(-1500, 1500, vitesse * 0.35);
-    annonceX += v * dt;
-    if (annonceX <= -largeurAnnonce) annonceX += largeurAnnonce;
-    if (annonceX > 0) annonceX -= largeurAnnonce;
-    piste.style.transform = `translate3d(${annonceX.toFixed(1)}px,0,0)`;
-  }
-
-  /* bouton « Figer les annonces » (et touche P) : arrête tout mouvement continu */
-  const boutonPause = document.querySelector(".hud__pause");
-  function figer(etat) {
-    document.body.classList.toggle("fige", etat);
-    boutonPause.setAttribute("aria-pressed", String(etat));
-  }
-  boutonPause.addEventListener("click", () => figer(!document.body.classList.contains("fige")));
 
   /* ------------------------------------------------------------ rail et bandeau */
   const liens = [...document.querySelectorAll(".rail__stations a")];
@@ -560,29 +520,23 @@
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
     const demonter = monter();
 
-    // vitesse du défilement (px/s), pour les annonces et l'inclinaison des titres
+    // vitesse du défilement (px/s), pour l'inclinaison des titres
     ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => (vitesse = self.getVelocity()) });
     // inclinaison selon la vitesse (démo « velocity skew » de GSAP)
     const vifs = gsap.utils.toArray(".vif");
     const incliner = gsap.quickSetter(vifs, "skewY", "deg");
     let skew = 0;
-    let dernier = performance.now();
     const battement = () => {
-      const now = performance.now();
-      const dt = Math.min(0.1, (now - dernier) / 1000);
-      dernier = now;
       vitesse *= 0.9;                                     // retombe quand on s'arrête
-      const cible = document.body.classList.contains("fige") ? 0 : gsap.utils.clamp(-9, 9, vitesse / -320);
+      const cible = gsap.utils.clamp(-9, 9, vitesse / -320);
       skew += (cible - skew) * 0.14;
       incliner(skew);
-      defilerAnnonces(dt);
     };
     gsap.ticker.add(battement);
 
     return () => {
       gsap.ticker.remove(battement);
       gsap.set(vifs, { skewY: 0 });
-      piste.style.transform = "";
       demonter();
     };
   });
@@ -620,8 +574,6 @@
       else if (e.key === "f" || e.key === "F") {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen?.();
-      } else if (e.key === "p" || e.key === "P") {
-        figer(!document.body.classList.contains("fige"));
       }
     });
 
@@ -648,7 +600,6 @@
         document.body.dataset.membre = membre;
         hudNum.textContent = j >= 0 ? `Station ${ROMAINS[j]} / XI` : (k === 0 ? "Prologue" : `Tronçon ${page.dataset.troncon}`);
         hudOp.textContent = OPERATEURS[membre];
-        annoncer(membre);
         liens.forEach((l, i) => (i === j ? l.setAttribute("aria-current", "step") : l.removeAttribute("aria-current")));
       }
       // remplissage du rail : il atteint la station j quand la scène j est terminée

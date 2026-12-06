@@ -10,7 +10,6 @@ Double-cliquer sur `index.html` (Chrome ou Edge). Aucune connexion n'est nécess
 | ← ↑ Page↑ | page précédente |
 | Début / Fin | première / dernière page |
 | F | plein écran |
-| P | figer / relancer les annonces défilantes (aussi : bouton « Figer les annonces » en haut à droite) |
 
 On peut aussi cliquer sur une station du plan de ligne (à gauche) ou défiler à la souris.
 

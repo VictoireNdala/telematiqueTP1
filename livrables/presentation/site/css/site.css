@@ -29,7 +29,7 @@
   --f-mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
 
   --marge-rail: clamp(4.5rem, 7vw, 8rem);
-  --bas: 2.4rem;            /* hauteur du bandeau d'annonces */
+  --bas: 0rem;              /* réserve en bas d'écran (bandeau retiré) */
   color-scheme: dark;
 }
 
@@ -62,16 +62,6 @@ a { color: inherit; }
 .calque--grain { background: url("../img/grain.png") repeat; opacity: 0.55; mix-blend-mode: overlay; }
 .calque--poussiere { background: url("../img/poussiere.webp") center / cover no-repeat; opacity: 0.1; mix-blend-mode: screen; }
 .calque--vignette { background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45) 100%); }
-@media (prefers-reduced-motion: no-preference) {
-  /* la poussière tressaute, comme un vieux film (figée par le bouton « Figer ») */
-  .calque--poussiere { animation: pellicule 0.9s steps(3) infinite; }
-  body.fige .calque--poussiere { animation-play-state: paused; }
-}
-@keyframes pellicule {
-  0% { background-position: 50% 50%; }
-  33% { background-position: 48% 53%; }
-  66% { background-position: 52% 47%; }
-}
 
 /* ---------------------------------------------------------------- rail (plan de ligne) */
 .rail { position: fixed; z-index: 40; inset: 9vh auto calc(9vh + var(--bas)) clamp(1.2rem, 2.4vw, 2.6rem); width: 2.4rem; }
@@ -108,23 +98,6 @@ a { color: inherit; }
 .hud__ligne { font-family: var(--f-goth); font-size: 1.5rem; line-height: 1; }
 .hud__station { font-size: 0.8rem; color: var(--os-doux); }
 #hud-op { color: var(--ligne); transition: color 0.4s; }
-.hud__pause {
-  margin-top: 0.3rem; padding: 0.2rem 0.7rem; font: inherit; font-size: 0.72rem; color: var(--os-doux);
-  background: transparent; border: 1px solid color-mix(in srgb, var(--os) 35%, transparent); border-radius: 2rem; cursor: pointer;
-}
-.hud__pause[aria-pressed="true"] { color: var(--fond); background: var(--os-doux); }
-
-/* ---------------------------------------------------------------- annonces en gare (bas d'écran) */
-.annonces {
-  position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: var(--bas); overflow: hidden;
-  display: flex; align-items: center;
-  background: color-mix(in srgb, var(--fond) 88%, black);
-  border-top: 3px solid var(--ligne);
-  transition: border-color 0.5s;
-}
-.annonces__piste { display: flex; white-space: nowrap; will-change: transform; }
-.annonces__texte { padding-right: 4rem; font-family: var(--f-cond); font-size: 0.95rem; letter-spacing: 0.02em; color: var(--os); }
-.annonces__texte::before { content: "♪ "; color: var(--ligne); }
 
 /* ---------------------------------------------------------------- squelette commun des pages */
 .page {
