@@ -98,6 +98,12 @@ a { color: inherit; }
 .hud__ligne { font-family: var(--f-goth); font-size: 1.5rem; line-height: 1; }
 .hud__station { font-size: 0.8rem; color: var(--os-doux); }
 #hud-op { color: var(--ligne); transition: color 0.4s; }
+/* bouton du son : plein quand le son est actif, barré quand il est coupé */
+.hud__son {
+  margin-top: 0.3rem; padding: 0.15rem 0.7rem; font: inherit; font-size: 0.72rem; cursor: pointer;
+  color: var(--fond); background: var(--os-doux); border: 1px solid var(--os-doux); border-radius: 2rem;
+}
+.hud__son[aria-pressed="false"] { color: var(--os-doux); background: transparent; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- squelette commun des pages */
 .page {

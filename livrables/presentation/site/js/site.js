@@ -43,8 +43,39 @@
   let lenis = null;          // défilement adouci (absent si mouvement réduit)
   const scenes = [];         // par page : { st (ScrollTrigger), tin, d }
   const montee = () => scenes.length === PAGES.length;   // scènes épinglées en place ?
-  let vitesse = 0;           // vitesse du défilement en px/s (inclinaison des titres)
+  let vitesse = 0;           // vitesse du défilement en px/s (inclinaison des titres, garde des sons)
   const vh = (f) => () => f * innerHeight;      // valeur recalculée au redimensionnement
+
+  /* Vitesse de croisière des touches (en hauteurs d'écran par seconde).
+     Toutes les durées de scène étant exprimées en hauteurs d'écran, une scène
+     de durée d se joue en d / CROISIERE secondes : c'est sur ce tempo que
+     les sons sont calés. Ex. : transition 0,9 → 1,8 s ; station IV 1,5 → 3 s. */
+  const CROISIERE = 0.5;
+  let cibleNav = null;       // arrêt visé par la navigation au clavier en cours
+  let saut = false;          // saut rapide (Début, Fin, plan de ligne) : pas de sons de scène
+
+  /* ------------------------------------------------------------ son */
+  const S = window.Son || { demarrer() {}, jouer() {}, basculer() { return false; }, actif: false };
+  // un son déclenché quand la scène passe à cet instant en avançant (jamais en reculant,
+  // ni pendant un saut, ni sur un défilement trop brusque à la molette)
+  function son(tl, position, nom, opts) {
+    tl.to({}, {
+      duration: 0.0001,
+      onComplete: () => {
+        if (saut || Math.abs(vitesse) > CROISIERE * innerHeight * 3.5) return;
+        S.jouer(nom, opts);
+      },
+    }, position);
+  }
+  const boutonSon = document.querySelector(".hud__son");
+  function basculerSon() {
+    S.demarrer();
+    const actif = S.basculer();
+    boutonSon.setAttribute("aria-pressed", String(actif));
+  }
+  boutonSon.addEventListener("click", basculerSon);
+  // le navigateur n'autorise le son qu'après une première action de la personne
+  ["keydown", "pointerdown", "wheel"].forEach((ev) => addEventListener(ev, () => S.demarrer(), { passive: true }));
 
   /* ------------------------------------------------------------ mesures (window.MESURES) */
   function formater(cle, v) {
@@ -154,6 +185,7 @@
   function battre(tab) {
     (tab._minuteries || []).forEach(clearTimeout);
     tab._minuteries = [];
+    if (!saut) S.jouer("palettes");
     tab.querySelectorAll(".tableau__rang").forEach((rang, r) => {
       rang.querySelectorAll(".palette").forEach((p, c) => {
         const n = 3 + r * 2 + Math.floor(Math.random() * 5);    // nombre de battements
@@ -225,6 +257,7 @@
 
   /* ------------------------------------------------------------ scène commune des interludes */
   function sceneInterlude(c, p) {
+    son(c, 0.001, "train");
     c.fromTo(dans(p, ".train"), { x: vh(0.9) }, { x: () => -innerWidth * 1.25, duration: 1, ease: "power1.in" }, 0)
       .fromTo(dans(p, ".troncon-trait"), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 0)
       .fromTo(dans(p, ".interlude__chiffre"), { y: vh(0.12), scale: 0.92 }, { y: vh(-0.12), scale: 1.08, duration: 1 }, 0);
@@ -253,10 +286,11 @@
       c.fromTo(voie, { x: 0 }, { x: () => -distance(), duration: 0.9 }, 0.05);
       const xPaquet = innerWidth * 0.24;
       const D0 = Math.max(1, distance());
-      tous(p, ".defi__arrets li").forEach((li) => {
+      tous(p, ".defi__arrets li").forEach((li, i) => {
         // instant où l'arrêt passe sous le paquet
         const t = Math.min(0.93, 0.05 + 0.9 * Math.max(0, (li.offsetLeft - xPaquet) / D0));
         c.fromTo(li, { opacity: 0.22 }, { opacity: 1, duration: 0.04 }, Math.max(0, t - 0.03));
+        son(c, Math.max(0.001, t - 0.03), li.classList.contains("defi__air") ? "air" : "arret", { i });
         if (li.classList.contains("defi__air")) {
           // dans l'air, le paquet est secoué par le bruit
           c.to(paquet, { y: -26, rotation: 14, duration: 0.012, repeat: 9, yoyo: true }, t - 0.03)
@@ -268,8 +302,15 @@
 
     // III · LE PLAN : les trois lignes se tracent, les arrêts s'allument, puis le plan de bande
     s3(c, p) {
-      ["m1", "m2", "m3"].forEach((m, i) => tracer(c, dans(p, ".ligne--" + m), { duration: 0.24 }, 0.02 + i * 0.24));
-      tous(p, ".arret").forEach((g, i) => c.fromTo(g, { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.05 }, 0.02 + i * 0.075));
+      ["m1", "m2", "m3"].forEach((m, i) => {
+        tracer(c, dans(p, ".ligne--" + m), { duration: 0.24 }, 0.02 + i * 0.24);
+        son(c, 0.02 + i * 0.24, "trace", { i });
+      });
+      tous(p, ".arret").forEach((g, i) => {
+        c.fromTo(g, { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.05 }, 0.02 + i * 0.075);
+        son(c, 0.03 + i * 0.075, "pop", { i });
+      });
+      son(c, 0.68, "ok");
       c.fromTo(dans(p, ".plan__bande"), { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.62)
         .fromTo(tous(p, ".plan__raie"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.08, stagger: 0.05 }, 0.68)
         .fromTo(tous(p, ".plan__params li"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.05, stagger: 0.04 }, 0.82);
@@ -293,6 +334,12 @@
         .to(cadenas, { opacity: 0.55, duration: 0.04 }, 0.58)
         .to(cadenas, { x: 16, duration: 0.012, repeat: 7, yoyo: true }, 0.6)      // le cadenas refuse
         .fromTo(tous(p, ".verrou__notes li"), { x: 50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.05, stagger: 0.05 }, 0.72);
+      // sons : chaque bit tombe, la trame est acceptée ; le bit se retourne, refus, le cadenas claque
+      bits.forEach((_, i) => son(c, 0.03 + i * 0.016, "bit"));
+      son(c, 0.32, "ok");
+      son(c, 0.46, "retourne");
+      son(c, 0.58, "refus");
+      son(c, 0.6, "cadenas");
     },
 
     // V · LE CHANT : l'onde se trace sur l'écran, un spot lumineux la suit, les bits s'allument
@@ -302,8 +349,11 @@
       const ecran = dans(p, ".chant__ecran");
       const spot = dans(p, ".chant__spot");
       tracer(c, onde, { duration: 0.72 }, 0.08);
-      tous(p, ".chant__bits li").forEach((li, i) =>
-        c.fromTo(li, { opacity: 0.12 }, { opacity: 1, duration: 0.03 }, 0.08 + (0.72 * i) / BITS_0x13.length));
+      tous(p, ".chant__bits li").forEach((li, i) => {
+        const t = 0.08 + (0.72 * i) / BITS_0x13.length;
+        c.fromTo(li, { opacity: 0.12 }, { opacity: 1, duration: 0.03 }, t);
+        son(c, t + 0.001, "fsk", { bit: BITS_0x13[i], i });    // la vraie note du bit : 2 900 ou 3 100 Hz
+      });
       const o = { t: 0 };
       const L = onde.getTotalLength();
       const placer = () => {
@@ -337,6 +387,13 @@
         .fromTo(seconde, { rotation: 0 }, { rotation: 360, duration: 0.32 }, 0.38)
         .to(o, { t: 3, duration: 0.32, onUpdate: () => (compte.textContent = o.t.toFixed(1).replace(".", ",") + " s") }, 0.38)
         .to(horloge, { scale: 0.55, duration: 0.05 }, 0.71);
+      // sons : trames et accusés, la trame perdue, 0-1-2-3 s à l'horloge, la cloche du renvoi
+      ["trame", "ack", "trame"].forEach((nom, k) => son(c, DEBUTS[k] + 0.001, nom));
+      son(c, 0.34, "perdue");
+      [0, 1, 2, 3].forEach((j) => son(c, 0.381 + (j * 0.32) / 3, "tic", { fort: j === 3, i: j }));
+      son(c, 0.71, "cloche");
+      son(c, DEBUTS[4] + 0.001, "trame");
+      son(c, DEBUTS[5] + 0.001, "ack");
     },
 
     // VII · L'EXPRESS : compteurs qui s'emballent, locomotive floue de vitesse
@@ -349,6 +406,8 @@
         .fromTo(dans(p, ".express__vitesse"), { xPercent: -25, opacity: 0.2 }, { xPercent: 25, opacity: 0.8, duration: 1 }, 0)
         .fromTo(dans(p, ".express__compteur"), { scale: 0.9 }, { scale: 1.04, duration: 0.7 }, 0.1)
         .fromTo(tous(p, ".express__voies li"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.05, stagger: 0.05 }, 0.76);
+      son(c, 0.001, "express");
+      son(c, 0.1, "montee");      // le sifflement monte avec le compteur
     },
 
     // VIII · L'ARPENTEUR : le ruban s'allonge (0,25 → 0,5 → 1 m) et la courbe monte
@@ -365,6 +424,8 @@
       tracer(c, dans(p, ".courbe__trace"), { duration: 0.75 }, 0.1);
       tous(p, ".courbe__pt").forEach((g, k) =>
         c.fromTo(g, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.04 }, [0.24, 0.5, 0.8][k]));
+      [0.1, 0.38, 0.63].forEach((t, i) => son(c, t, "metre", { i }));
+      [0.24, 0.5, 0.8].forEach((t, i) => son(c, t, "point", { i }));
     },
 
     // IX · LA CATHÉDRALE DES ÉCHOS : les anneaux s'ouvrent, la phrase se répète, les piliers montent
@@ -377,6 +438,9 @@
         .fromTo(dans(p, ".pilier--utile .pilier__fut"), { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.15 }, 0.62)
         .fromTo(tous(p, ".pilier figcaption"), { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.3 }, 0.45)
         .fromTo(tous(p, ".echos__notes li"), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.05, stagger: 0.05 }, 0.8);
+      son(c, 0.001, "echo");                         // une note… qui nous revient
+      son(c, 0.3, "pilier", { haut: true, i: 0 });
+      son(c, 0.62, "pilier", { haut: false, i: 1 });
     },
 
     // X · LE CARNET DE BORD : les entrées s'écrivent, la note est collée, tampons BUG puis CORRIGÉ
@@ -387,6 +451,11 @@
         .fromTo(dans(p, ".carnet__apres"), { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.08 }, 0.66)
         .fromTo(dans(p, ".tampon--ok"), { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.04, ease: "power4.in" }, 0.82)
         .fromTo(dans(p, ".carnet__objet"), { rotation: 0, y: 0 }, { rotation: -6, y: vh(-0.05), duration: 1 }, 0);
+      son(c, 0.02, "plume", { duree: 1.4 });
+      son(c, 0.4, "note");
+      son(c, 0.59, "tampon", { i: 0 });
+      son(c, 0.66, "plume", { duree: 0.5, i: 1 });
+      son(c, 0.85, "tampon", { i: 1 });
     },
 
     // XI · L'ARRIVÉE : le ticket s'imprime, est poinçonné ; puis le terminus réunit les cinq lignes
@@ -407,6 +476,11 @@
       c.fromTo(dans(p, ".terminus__lignes circle"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.03 }, 0.86)
         .fromTo(dans(p, ".terminus__merci"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.06 }, 0.88)
         .fromTo(dans(p, ".terminus__equipe"), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.94);
+      son(c, 0.001, "note");                          // le ticket glisse sur la table
+      son(c, 0.15, "imprimante");
+      son(c, 0.46, "tampon");
+      son(c, 0.52, "poincon");
+      son(c, 0.7, "terminus");                        // les cinq lignes se rejoignent
     },
   };
 
@@ -430,6 +504,7 @@
         .from(dans(p, ".depart__gramophone"), { y: 120, opacity: 0, duration: 1.4, ease: "power3.out" }, 0.2)
         .from(tous(p, ".depart__pied > *"), { y: 20, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.7);
       tracer(tw, dans(p, "#onde-depart"), { duration: 2, ease: "power1.inOut" }, 0.5);
+      tw.call(() => { if (!saut) S.jouer("craquement"); }, null, 0);    // l'aiguille se pose sur le disque
     }
     if (k === 0) {
       gsap.delayedCall(0.3, () => tw.play(0));      // première page : au chargement
@@ -491,7 +566,10 @@
       });
       // entrée : découpe qui s'ouvre par-dessus la page précédente
       const forme = FORMES[p.dataset.entree];
-      if (tin && forme) tl.fromTo(p, { clipPath: forme[0] }, { clipPath: forme[1], duration: tin, ease: "power2.inOut" }, 0);
+      if (tin && forme) {
+        tl.fromTo(p, { clipPath: forme[0] }, { clipPath: forme[1], duration: tin, ease: "power2.inOut" }, 0);
+        son(tl, 0.001, "transition", { forme: p.dataset.entree });
+      }
       // scène propre à la page, ramenée à la durée d
       const c = gsap.timeline({ defaults: { ease: "none" } });
       (p.classList.contains("interlude") ? sceneInterlude : CONSTRUIRE[p.id] || (() => {}))(c, p);
@@ -546,14 +624,38 @@
   const arrets = () => (montee()
     ? scenes.map((s) => s.st.start + (s.tin + s.d) * innerHeight)
     : PAGES.map((p) => p.offsetTop));
-  const allerA = (y) => {
-    if (lenis) lenis.scrollTo(y, { duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 3) });
-    else scrollTo({ top: y, behavior: reduit ? "auto" : "smooth" });
+  /* profil de vitesse « trapèze » : courte accélération, vitesse constante, courte
+     décélération. r = part du trajet passée à accélérer (et autant à freiner). */
+  const profil = (r) => (t) => {
+    if (t < r) return (t * t) / (2 * r * (1 - r));
+    if (t > 1 - r) { const u = 1 - t; return 1 - (u * u) / (2 * r * (1 - r)); }
+    return (t - r / 2) / (1 - r);
   };
+  // croisiere : vitesse constante (touches suivante / précédente) ; sinon saut rapide sans sons
+  const allerA = (y, { croisiere = true } = {}) => {
+    if (!lenis) { scrollTo({ top: y, behavior: reduit ? "auto" : "smooth" }); return; }
+    const distance = Math.abs(y - lenis.scroll);
+    let duree, easing;
+    if (croisiere) {
+      duree = Math.max(0.6, distance / (CROISIERE * innerHeight));
+      easing = profil(Math.min(0.3, 0.4 / duree));       // ~0,4 s pour prendre la vitesse
+      saut = false;
+    } else {
+      duree = 1.4;
+      easing = (t) => 1 - Math.pow(1 - t, 3);
+      saut = true;
+    }
+    cibleNav = y;
+    lenis.scrollTo(y, { duration: duree, easing, force: true, onComplete: () => { cibleNav = null; saut = false; } });
+  };
+  // la molette reprend la main : on oublie l'arrêt visé
+  addEventListener("wheel", () => { cibleNav = null; saut = false; }, { passive: true });
   installerNavigation(arrets, allerA);
 
   function installerNavigation(arretsFn, aller) {
     const y = () => (lenis ? lenis.scroll : scrollY);
+    // pendant un trajet au clavier, on compte à partir de l'arrêt visé (appuis enchaînés)
+    const depart = () => cibleNav ?? y();
 
     addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -561,25 +663,28 @@
       const a = arretsFn();
       const suivant = ["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key);
       const precedent = ["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key);
+      if ((suivant || precedent) && e.repeat) { e.preventDefault(); return; }   // touche maintenue : ignorée
       if (suivant) {
         e.preventDefault();
-        const cible = a.find((v) => v > y() + 8);
-        aller(cible ?? document.documentElement.scrollHeight);   // après XI : les crédits
+        const cible = a.find((v) => v > depart() + 8);
+        aller(cible ?? document.documentElement.scrollHeight - innerHeight);   // après XI : les crédits
       } else if (precedent) {
         e.preventDefault();
-        const avant = a.filter((v) => v < y() - 8);
+        const avant = a.filter((v) => v < depart() - 8);
         aller(avant.length ? avant[avant.length - 1] : 0);
-      } else if (e.key === "Home") { e.preventDefault(); aller(0); }
-      else if (e.key === "End") { e.preventDefault(); aller(a[a.length - 1]); }
+      } else if (e.key === "Home") { e.preventDefault(); aller(0, { croisiere: false }); }
+      else if (e.key === "End") { e.preventDefault(); aller(a[a.length - 1], { croisiere: false }); }
       else if (e.key === "f" || e.key === "F") {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen?.();
+      } else if (e.key === "m" || e.key === "M") {
+        basculerSon();
       }
     });
 
     liens.forEach((lien, j) => lien.addEventListener("click", (e) => {
       e.preventDefault();
-      aller(arretsFn()[PAGES.indexOf(STATIONS[j])]);
+      aller(arretsFn()[PAGES.indexOf(STATIONS[j])], { croisiere: false });
     }));
 
     let active = -1;

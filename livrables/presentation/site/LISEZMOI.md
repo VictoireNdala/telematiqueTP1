@@ -10,6 +10,18 @@ Double-cliquer sur `index.html` (Chrome ou Edge). Aucune connexion n'est nécess
 | ← ↑ Page↑ | page précédente |
 | Début / Fin | première / dernière page |
 | F | plein écran |
+| M | couper / remettre le son (aussi : bouton « Son » en haut à droite) |
+
+Au clavier, le défilement avance à **vitesse de croisière constante** (une demi-hauteur d'écran par seconde) :
+chaque transition et chaque scène se joue à son rythme, et les sons sont calés sur ce tempo.
+Pour aller plus vite ou plus lentement, changer `CROISIERE` en haut de `js/site.js` (0,5 par défaut).
+Début, Fin et les clics sur le plan de ligne font un saut rapide, sans les sons des scènes.
+
+## Le son
+Le navigateur n'active le son qu'après une première action : le premier appui sur → suffit.
+Vérifier le volume de la salle avant l'oral. Les bruitages (CC0) sont intégrés dans `js/sons.js`,
+fabriqué par `../fabrication/preparer_sons.py` ; les notes FSK (2 900 / 3 100 Hz), cloches et échos
+sont synthétisés par `js/audio.js`.
 
 On peut aussi cliquer sur une station du plan de ligne (à gauche) ou défiler à la souris.
 
