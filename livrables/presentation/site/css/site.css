@@ -193,7 +193,7 @@ a { color: inherit; }
 /* ================================================================ II · LE DÉFI : voie horizontale */
 .defi__tete { position: absolute; z-index: 2; top: 8vh; left: calc(var(--marge-rail) + 2vw); display: flex; align-items: flex-end; gap: 1.6rem; }
 .defi__voie { position: absolute; left: 0; right: 0; top: 48vh; }
-.defi__piste { position: relative; width: max-content; padding-left: 40vw; padding-right: 30vw; }
+.defi__piste { position: relative; width: max-content; padding-left: 40vw; padding-right: 78vw; }
 .defi__rail { position: absolute; left: 0; right: 0; top: 0; height: 60px; translate: 0 -30px; }
 .defi__rail svg { width: 100%; height: 100%; overflow: visible; }
 .defi__trace { fill: none; stroke: var(--ligne); stroke-width: 6; vector-effect: non-scaling-stroke; }

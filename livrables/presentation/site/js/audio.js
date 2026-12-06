@@ -82,14 +82,21 @@
   }
 
   // une note synthétique
-  function ton(freq, duree, { type = "sine", gain = 0.1, attaque = 0.01, delai = 0, glisse, pan = 0, filtre, vers } = {}) {
+  function ton(freq, duree, { type = "sine", gain = 0.1, attaque = 0.01, delai = 0, glisse, pan = 0, filtre, vers, tenue = false } = {}) {
     const t = quand(delai);
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t + duree);
     const g = ctx.createGain();
-    enveloppe(g, t, attaque, duree, gain);
+    if (tenue) {                                   // note tenue à niveau constant (pas d'extinction)
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(gain, t + attaque);
+      g.gain.setValueAtTime(gain, t + Math.max(attaque, duree - 0.03));
+      g.gain.linearRampToValueAtTime(0, t + duree);
+    } else {
+      enveloppe(g, t, attaque, duree, gain);
+    }
     let n = o;
     if (filtre) {
       const f = ctx.createBiquadFilter();
@@ -202,7 +209,7 @@
     },
     cadenas() { echantillon("cadenas", { gain: 0.7 }); },
     // FSK : les vraies fréquences du modem (volume faible : c'est aigu)
-    fsk({ bit }) { ton(bit === "1" ? 3100 : 2900, 0.2, { gain: 0.035, attaque: 0.01 }); },
+    fsk({ bit, duree = 0.2 }) { ton(bit === "1" ? 3100 : 2900, duree + 0.03, { gain: 0.03, attaque: 0.01, tenue: true }); },
     tic({ fort }) { echantillon("tic", { gain: fort ? 0.9 : 0.6 }); },
     trame() { ton(520, 0.12, { type: "triangle", gain: 0.05, glisse: 780 }); },
     ack() {

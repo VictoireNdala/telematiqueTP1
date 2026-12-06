@@ -29,12 +29,14 @@
   };
   // durée de la scène de chaque page, en hauteurs d'écran de défilement
   const DUREES = {
-    t1: 0.8, s1: 0.9, s2: 2.2, s3: 1.3,
-    t2: 0.9, s4: 1.5, s5: 1.3,
-    t3: 0.9, s6: 1.5, s7: 1.3,
+    t1: 0.8, s1: 0.9, s2: 4.0, s3: 1.3,
+    t2: 0.9, s4: 1.5, s5: 2.8,
+    t3: 0.9, s6: 4.6, s7: 1.3,
     t4: 0.9, s8: 1.3, s9: 1.3,
-    t5: 0.9, s10: 1.3, s11: 1.8,
+    t5: 0.9, s10: 2.6, s11: 1.8,
   };
+  // durée réelle (secondes, au clavier) d'une portion u (0 → 1) de la scène d'une page
+  const secondes = (id, u) => (u * DUREES[id]) / CROISIERE;
   const T = 0.9;   // durée d'une transition entre deux pages (hauteurs d'écran)
   const M = window.MESURES || {};
   const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -352,7 +354,8 @@
       tous(p, ".chant__bits li").forEach((li, i) => {
         const t = 0.08 + (0.72 * i) / BITS_0x13.length;
         c.fromTo(li, { opacity: 0.12 }, { opacity: 1, duration: 0.03 }, t);
-        son(c, t + 0.001, "fsk", { bit: BITS_0x13[i], i });    // la vraie note du bit : 2 900 ou 3 100 Hz
+        // la vraie note du bit (2 900 ou 3 100 Hz), tenue pendant toute la durée du bit à l'écran
+        son(c, t + 0.001, "fsk", { bit: BITS_0x13[i], i, duree: secondes("s5", 0.72 / BITS_0x13.length) });
       });
       const o = { t: 0 };
       const L = onde.getTotalLength();
@@ -451,10 +454,10 @@
         .fromTo(dans(p, ".carnet__apres"), { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.08 }, 0.66)
         .fromTo(dans(p, ".tampon--ok"), { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.04, ease: "power4.in" }, 0.82)
         .fromTo(dans(p, ".carnet__objet"), { rotation: 0, y: 0 }, { rotation: -6, y: vh(-0.05), duration: 1 }, 0);
-      son(c, 0.02, "plume", { duree: 1.4 });
+      son(c, 0.02, "plume", { duree: Math.min(3.4, secondes("s10", 0.38)) });   // tant que les entrées s'écrivent
       son(c, 0.4, "note");
       son(c, 0.59, "tampon", { i: 0 });
-      son(c, 0.66, "plume", { duree: 0.5, i: 1 });
+      son(c, 0.66, "plume", { duree: Math.min(3.4, secondes("s10", 0.08)), i: 1 });
       son(c, 0.85, "tampon", { i: 1 });
     },
 
