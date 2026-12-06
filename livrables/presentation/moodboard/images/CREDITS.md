@@ -1,0 +1,33 @@
+# Crédits des images
+
+| Fichier | Titre | Auteur | Licence | Source |
+|---|---|---|---|---|
+| paper-texture-14.jpg | paper-texture-14 | designshard | CC BY 2.0 | https://www.flickr.com/photos/28920179@N03/7585538284 |
+| Scatched_Negative.jpg | Scatched Negative | Caro's Lines | CC BY 2.0 | https://www.flickr.com/photos/93382027@N00/785155957 |
+| Texture_1.jpg | Texture 1 | NinianLif | CC BY 2.0 | https://www.flickr.com/photos/14805048@N00/1218707649 |
+| Exeter_Cathedral_Interior_3610843971_jpg.jpg | File:Exeter Cathedral Interior (3610843971).jpg | Cornell University Library | No restrictions | https://commons.wikimedia.org/wiki/File:Exeter_Cathedral_Interior_(3610843971).jpg |
+| Albi-cathedral-star-vault-symmetry_jpg.jpg | File:Albi-cathedral-star-vault-symmetry.jpg | Marc-Julien-Photography | CC0 | https://commons.wikimedia.org/wiki/File:Albi-cathedral-star-vault-symmetry.jpg |
+| Gothic_architecture_in_France_England_and_Italy_1915_1475873.jpg | File:Gothic architecture in France, England, and Italy (1915) (14758732916).jpg | Internet Archive Book Images | No restrictions | https://commons.wikimedia.org/wiki/File:Gothic_architecture_in_France,_England,_and_Italy_(1915)_(14758732916).jpg |
+| Gramophone_AM_1998_60_217-2_jpg.jpg | File:Gramophone (AM 1998.60.217-2).jpg | Enoch Jorgenson | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gramophone_(AM_1998.60.217-2).jpg |
+| His_Master_s_Voice_2186461778_jpg.jpg | File:His Master´s Voice (2186461778).jpg | gaelx from Madrid / A Coruña | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:His_Master%C2%B4s_Voice_(2186461778).jpg |
+| Printing_electrical_telegraph_receiver_and_a_Transmitter_key.jpg | File:Printing electrical telegraph receiver, and a Transmitter key at bottom right.jpg | Karl-Martin Skontorp from Norway | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Printing_electrical_telegraph_receiver,_and_a_Transmitter_key_at_bottom_right.jpg |
+| Radiotelegraph_syphon_recorder_tape_1922_png.png | File:Radiotelegraph syphon recorder tape 1922.png | Julius Weinberger | Public domain | https://commons.wikimedia.org/wiki/File:Radiotelegraph_syphon_recorder_tape_1922.png |
+| Old_oscilloscope_with_round_screen_without_visible_knobs_or_.jpg | File:Old oscilloscope with round screen without visible knobs or switches.jpg | Demchenko2021 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Old_oscilloscope_with_round_screen_without_visible_knobs_or_switches.jpg |
+| Vintage_railway_station_clock_jpg.jpg | File:Vintage railway station clock.jpg | © 2009 K. Krallis (SV1XV) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Vintage_railway_station_clock.jpg |
+| Locomotive_4566_in_frost_and_fog_near_Highley_jpg.jpg | File:Locomotive 4566 in frost and fog near Highley.jpg | Tom Axford 1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Locomotive_4566_in_frost_and_fog_near_Highley.jpg |
+| Platform_2_at_Vantaankoski_railway_station_on_a_foggy_evenin.jpg | File:Platform 2 at Vantaankoski railway station on a foggy evening in February 2025.jpg | JIP | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Platform_2_at_Vantaankoski_railway_station_on_a_foggy_evening_in_February_2025.jpg |
+| Keys_and_locks_-_Smolensk_Forge_jpg.jpg | File:Keys and locks - Smolensk Forge.jpg | Лапоть | CC0 | https://commons.wikimedia.org/wiki/File:Keys_and_locks_-_Smolensk_Forge.jpg |
+| Edinburgh_Saint_Mary_s_Episcopal_Cathedral_the_Nave_36116774.jpg | File:Edinburgh. Saint Mary's Episcopal Cathedral, the Nave (3611677482).jpg | Cornell University Library | No restrictions | https://commons.wikimedia.org/wiki/File:Edinburgh._Saint_Mary%27s_Episcopal_Cathedral,_the_Nave_(3611677482).jpg |
+| VictorTalkingMachine2008_jpg.jpg | File:VictorTalkingMachine2008.jpg | self | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:VictorTalkingMachine2008.jpg |
+| Graphophone_-_Bayernhof_Museum_-_DSC06259_JPG.jpg | File:Graphophone - Bayernhof Museum - DSC06259.JPG | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Graphophone_-_Bayernhof_Museum_-_DSC06259.JPG |
+| Canterbury_Cathedral_Trinity_Chapel_Stained_Glass_Kent_UK_-_.jpg | File:Canterbury Cathedral Trinity Chapel Stained Glass, Kent, UK - Diliff.jpg | Diliff | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Canterbury_Cathedral_Trinity_Chapel_Stained_Glass,_Kent,_UK_-_Diliff.jpg |
+| Kantara_-_Tel_Aviv_Palestine_Railways_Ticket_jpg.jpg | File:Kantara - Tel Aviv Palestine Railways Ticket.jpg | Dobush | Public domain | https://commons.wikimedia.org/wiki/File:Kantara_-_Tel_Aviv_Palestine_Railways_Ticket.jpg |
+| Red_Leather_Notebook_of_William_Clark_jpg.jpg | File:Red Leather Notebook of William Clark.jpg | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Red_Leather_Notebook_of_William_Clark.jpg |
+| Leather_notebook_Unsplash_jpg.jpg | File:Leather notebook (Unsplash).jpg | Kelly Jean kellyjean | CC0 | https://commons.wikimedia.org/wiki/File:Leather_notebook_(Unsplash).jpg |
+| Wroclaw_National_Museum_2022_Iron_World_Exhibition_P13_padlo.jpg | File:Wroclaw National Museum 2022 Iron World Exhibition P13 padlock.jpg | Fallaner | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Wroclaw_National_Museum_2022_Iron_World_Exhibition_P13_padlock.jpg |
+| Lock-1-veerapandy-coimbatore-India_jpg.jpg | File:Lock-1-veerapandy-coimbatore-India.jpg | Yercaud-elango | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lock-1-veerapandy-coimbatore-India.jpg |
+| Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_Acre_.jpg | File:Antique Padlocks - Treasures in the Wall Museum - Akko (Acre) - Israel.jpg | Adam Jones from Kelowna, BC, Canada | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_(Acre)_-_Israel.jpg |
+| More_foggy_Chiswick_Station_11328018565_jpg.jpg | File:More foggy Chiswick Station (11328018565).jpg | Au Morandarte from Chiswick/Romford, London, England | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:More_foggy_Chiswick_Station_(11328018565).jpg |
+| Sandringham_fog_jpg.jpg | File:Sandringham fog.jpg | LachlanTansey | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sandringham_fog.jpg |
+| Train_at_platform_17_at_Helsinki_Central_railway_station_on_.jpg | File:Train at platform 17 at Helsinki Central railway station on a foggy morning in February 2025.jpg | JIP | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Train_at_platform_17_at_Helsinki_Central_railway_station_on_a_foggy_morning_in_February_2025.jpg |
+| It_s_Always_Rainy_in_Paranapiacaba_Part_II.jpg | It's Always Rainy in Paranapiacaba Part II | Diego3336 | CC BY 2.0 | https://www.flickr.com/photos/31018257@N00/5773123236 |
