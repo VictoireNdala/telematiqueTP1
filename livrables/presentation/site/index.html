@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La Ligne 0x13 — Modem acoustique du groupe G3</title>
   <meta name="description" content="Présentation de la séance 4 : un fichier qui voyage par le son. TP Télématique, L3 IA, UNH — groupe G3.">
-  <link rel="preload" href="img/fond-01.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="img/fond-01.webp" as="image">
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="stylesheet" href="css/site.css">
 </head>
@@ -16,399 +16,466 @@
 <div class="calque calque--poussiere" aria-hidden="true"></div>
 <div class="calque calque--vignette" aria-hidden="true"></div>
 
-<!-- Le plan de ligne : une station par diapositive -->
+<!-- Plan de ligne : les onze stations (= les onze diapositives) -->
 <nav class="rail" aria-label="Plan de la ligne : les onze stations">
   <div class="rail__voie" aria-hidden="true"></div>
   <div class="rail__parcours" aria-hidden="true"></div>
   <ol class="rail__stations">
-    <li><a href="#s1" data-station="0"><span class="rail__num">I</span><span class="rail__nom">Le Départ</span></a></li>
-    <li><a href="#s2" data-station="1"><span class="rail__num">II</span><span class="rail__nom">Le Défi</span></a></li>
-    <li><a href="#s3" data-station="2"><span class="rail__num">III</span><span class="rail__nom">Le Plan de ligne</span></a></li>
-    <li><a href="#s4" data-station="3"><span class="rail__num">IV</span><span class="rail__nom">Le Verrou</span></a></li>
-    <li><a href="#s5" data-station="4"><span class="rail__num">V</span><span class="rail__nom">Le Chant</span></a></li>
-    <li><a href="#s6" data-station="5"><span class="rail__num">VI</span><span class="rail__nom">Le Chef de gare</span></a></li>
-    <li><a href="#s7" data-station="6"><span class="rail__num">VII</span><span class="rail__nom">L'Express</span></a></li>
-    <li><a href="#s8" data-station="7"><span class="rail__num">VIII</span><span class="rail__nom">L'Arpenteur</span></a></li>
-    <li><a href="#s9" data-station="8"><span class="rail__num">IX</span><span class="rail__nom">La Cathédrale des échos</span></a></li>
-    <li><a href="#s10" data-station="9"><span class="rail__num">X</span><span class="rail__nom">Le Carnet de bord</span></a></li>
-    <li><a href="#s11" data-station="10"><span class="rail__num">XI</span><span class="rail__nom">L'Arrivée</span></a></li>
+    <li><a href="#s1"><span class="rail__num">I</span><span class="rail__nom">Le Départ</span></a></li>
+    <li><a href="#s2"><span class="rail__num">II</span><span class="rail__nom">Le Défi</span></a></li>
+    <li><a href="#s3"><span class="rail__num">III</span><span class="rail__nom">Le Plan de ligne</span></a></li>
+    <li><a href="#s4"><span class="rail__num">IV</span><span class="rail__nom">Le Verrou</span></a></li>
+    <li><a href="#s5"><span class="rail__num">V</span><span class="rail__nom">Le Chant</span></a></li>
+    <li><a href="#s6"><span class="rail__num">VI</span><span class="rail__nom">Le Chef de gare</span></a></li>
+    <li><a href="#s7"><span class="rail__num">VII</span><span class="rail__nom">L'Express</span></a></li>
+    <li><a href="#s8"><span class="rail__num">VIII</span><span class="rail__nom">L'Arpenteur</span></a></li>
+    <li><a href="#s9"><span class="rail__num">IX</span><span class="rail__nom">La Cathédrale des échos</span></a></li>
+    <li><a href="#s10"><span class="rail__num">X</span><span class="rail__nom">Le Carnet de bord</span></a></li>
+    <li><a href="#s11"><span class="rail__num">XI</span><span class="rail__nom">L'Arrivée</span></a></li>
   </ol>
 </nav>
 
-<!-- Bandeau : station en cours et intervenant -->
+<!-- Bandeau : où en est-on, qui parle -->
 <header class="hud">
-  <p class="hud__ligne">LIGNE 0x13</p>
-  <p class="hud__station" aria-live="polite"><span id="hud-num">STATION I / XI</span> · <span id="hud-op">TSHISHIJ MWAMBA MARIELLE</span></p>
+  <p class="hud__ligne">Ligne 0x13</p>
+  <p class="hud__station" aria-live="polite"><span id="hud-num">Prologue</span> — <span id="hud-op">TSHISHIJ MWAMBA MARIELLE</span></p>
+  <button class="hud__pause" type="button" aria-pressed="false">Figer les annonces</button>
 </header>
-<p class="aide" aria-hidden="true">← → espace : stations · F : plein écran</p>
+
+<!-- Annonces en gare : défilent en continu, accélèrent avec le défilement (P ou bouton : figer) -->
+<div class="annonces" aria-hidden="true"><div class="annonces__piste"><span class="annonces__texte"></span><span class="annonces__texte"></span></div></div>
 
 <main>
 
-<!-- ============================================================ I -->
-<section class="station" id="s1" data-membre="marielle" aria-labelledby="t1">
-  <div class="fond" aria-hidden="true"><img src="img/fond-01.webp" alt="" fetchpriority="high"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">0x13</p>
-  <div class="scene scene--depart">
-    <div class="texte">
-      <p class="lieu">STATION 01 · LE DÉPART</p>
-      <p class="numero" aria-hidden="true">I</p>
-      <p class="lore">Les réseaux se sont tus. Il ne reste que le son.</p>
-      <h1 id="t1" class="titre titre--monument"><span class="titre__ligne">LIGNE</span> <span class="titre__ligne">0x13</span></h1>
-      <p class="message">Un fichier qui voyage par le son : deux ordinateurs, aucun réseau, seulement un haut-parleur et un micro.</p>
-      <p class="sous">Modem acoustique du groupe G3 — TP Télématique, L3 Intelligence Artificielle, UNH · Ass. Nathan MBAYO</p>
-      <ul class="equipe" aria-label="Les cinq membres du groupe, dans l'ordre de passage">
-        <li style="--c: var(--marielle)">TSHISHIJ MWAMBA MARIELLE <span>I – III</span></li>
-        <li style="--c: var(--enock)">MUTOMBO MUSAKA DIKONZO ENOCK <span>IV – V</span></li>
-        <li style="--c: var(--harmony)">MASANGU DYANGU HARMONY <span>VI – VII</span></li>
-        <li style="--c: var(--rebecca)">KATSHAK A KAPEND REBECCA <span>VIII – IX</span></li>
-        <li style="--c: var(--victoire)">NDALA MWENZE VICTOIRE <span>X – XI</span></li>
-      </ul>
+<!-- ================================================================ PROLOGUE · tronçon rouge -->
+<section class="page interlude" id="t1" data-membre="marielle" data-troncon="I" data-entree="aucune" aria-labelledby="ti1">
+  <div class="fond" aria-hidden="true"><img src="img/fond-02.webp" alt=""></div>
+  <div class="interlude__voile" aria-hidden="true"></div>
+  <div class="interlude__scene">
+    <p class="interlude__chiffre" aria-hidden="true">I</p>
+    <h2 id="ti1" class="interlude__titre vif">Prologue</h2>
+    <div class="tableau" role="img" aria-label="Tableau des départs : ligne 0x13, tronçon I rouge, opératrice TSHISHIJ MWAMBA MARIELLE, arrêts I, II et III, départ immédiat">
+      <div class="tableau__rang"><span class="tableau__lib">Ligne</span><span class="tableau__val" data-texte="0x13 — UN FICHIER PAR L'AIR"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Tronçon</span><span class="tableau__val" data-texte="I · ROUGE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Opératrice</span><span class="tableau__val" data-texte="TSHISHIJ MWAMBA MARIELLE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrêts</span><span class="tableau__val" data-texte="I DÉPART  II DÉFI  III PLAN"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Départ</span><span class="tableau__val" data-texte="IMMÉDIAT"></span></div>
     </div>
-    <div class="visuel">
-      <svg class="onde onde--depart" viewBox="0 0 1000 200" aria-hidden="true"><path id="onde-depart"/></svg>
-      <img class="objet objet--gramophone" src="img/obj-gramophone_corolle.webp" alt="Gramophone à pavillon en corolle" data-vitesse="1.25">
-      <p class="fiche" data-vitesse="0.8">f0 = 2 900 Hz<br>f1 = 3 100 Hz<br>R = 300 bauds<br>ADR 0x13 · N = 64</p>
-    </div>
+    <p class="journal-lore">Lubumbashi, salle de TP. Plus de câble, plus de Wi-Fi : les réseaux se sont tus. Deux ordinateurs se font face, et entre eux il ne reste que l'air de la salle. Notre mission : y faire passer un fichier, intact.</p>
   </div>
-  <p class="indice" aria-hidden="true">Défilez ↓ ou appuyez sur → pour partir</p>
+  <img class="train" src="img/obj-locomotive.webp" alt="" aria-hidden="true">
+  <div class="troncon-trait" aria-hidden="true"></div>
 </section>
 
-<!-- ============================================================ II -->
-<section class="station" id="s2" data-membre="marielle" aria-labelledby="t2">
+<!-- ================================================================ I · LE DÉPART (affiche) -->
+<section class="page station st-depart" id="s1" data-membre="marielle" data-entree="cercle" aria-labelledby="t-s1">
+  <div class="fond" aria-hidden="true"><img src="img/fond-01.webp" alt=""></div>
+  <div class="voile voile--centre" aria-hidden="true"></div>
+  <p class="depart__lore lore">Station I — les réseaux se sont tus. Il ne reste que le son.</p>
+  <h1 id="t-s1" class="depart__titre">
+    <span class="depart__mot depart__mot--haut vif">LIGNE</span>
+    <span class="depart__mot depart__mot--bas vif">0x13</span>
+  </h1>
+  <svg class="onde depart__onde" viewBox="0 0 1000 200" aria-hidden="true"><path id="onde-depart"/></svg>
+  <img class="depart__gramophone" src="img/obj-gramophone_corolle.webp" alt="Gramophone à pavillon en corolle">
+  <div class="depart__pied">
+    <p class="depart__message">Un fichier qui voyage par le son : deux ordinateurs, aucun réseau, seulement un haut-parleur et un micro.</p>
+    <p class="depart__sous">Modem acoustique du groupe G3 — TP Télématique, L3 Intelligence Artificielle, UNH. Assistant : Nathan MBAYO.</p>
+  </div>
+</section>
+
+<!-- ================================================================ II · LE DÉFI (voie horizontale) -->
+<section class="page station st-defi" id="s2" data-membre="marielle" data-entree="volet" aria-labelledby="t-s2">
   <div class="fond" aria-hidden="true"><img src="img/fond-02.webp" alt="" loading="lazy"></div>
   <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">AIR</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 02 · LE DÉFI</p>
-      <p class="numero" aria-hidden="true">II</p>
+  <header class="defi__tete">
+    <p class="numero" aria-hidden="true">II</p>
+    <div>
+      <h2 id="t-s2" class="titre vif">Le défi</h2>
       <p class="lore">Ni câble, ni Wi-Fi : un fichier doit traverser la salle par l'air, et arriver intact.</p>
-      <h2 id="t2" class="titre">Le défi</h2>
-      <p class="message">Transmettre un fichier intact par l'air, et le prouver avec SHA-256.</p>
-      <ul class="points">
-        <li>Le problème : pas de câble, pas de Wi-Fi, un canal bruyant et plein d'écho</li>
-        <li>La chaîne complète, du fichier au fichier</li>
-        <li>Le critère de réussite : empreintes SHA-256 identiques</li>
-      </ul>
     </div>
-    <div class="visuel">
-      <ol class="chaine" aria-label="La chaîne de transmission">
-        <li>Fichier</li>
-        <li>Compression</li>
-        <li>Trames</li>
-        <li class="chaine__fsk">FSK</li>
-        <li class="chaine__air">Air</li>
-        <li>Démodulation</li>
-        <li class="chaine__fin">Fichier</li>
+  </header>
+  <div class="defi__voie">
+    <div class="defi__piste">
+      <div class="defi__rail" aria-hidden="true"><svg viewBox="0 0 3000 60" preserveAspectRatio="none"><path class="defi__trace" d="M0 30 H1650 C1700 30 1700 5 1740 5 S1780 55 1820 55 S1860 5 1900 5 S1940 55 1980 55 S2020 5 2060 30 H3000"/></svg></div>
+      <ol class="defi__arrets">
+        <li><b>Fichier</b><span>le document à envoyer, quelle que soit sa nature</span></li>
+        <li><b>Compression</b><span>moins d'octets, moins de temps dans l'air</span></li>
+        <li><b>Trames</b><span>des paquets de 64 octets, numérotés et scellés</span></li>
+        <li><b>FSK</b><span>chaque bit devient une fréquence</span></li>
+        <li class="defi__air"><b>Air</b><span>le problème : un canal bruyant et plein d'écho</span></li>
+        <li><b>Démodulation</b><span>retrouver les bits dans le son</span></li>
+        <li class="defi__fin"><b>Fichier</b><span>le critère : SHA-256 envoyé = SHA-256 reçu</span></li>
       </ol>
-      <p class="sceau">SHA-256 envoyé <b>=</b> SHA-256 reçu</p>
     </div>
   </div>
+  <p class="defi__message">Transmettre un fichier intact par l'air, et le prouver.</p>
+  <div class="paquet" aria-hidden="true"><span>0x13</span></div>
 </section>
 
-<!-- ============================================================ III -->
-<section class="station" id="s3" data-membre="marielle" aria-labelledby="t3">
+<!-- ================================================================ III · LE PLAN DE LIGNE (carte de métro) -->
+<section class="page station st-plan" id="s3" data-membre="marielle" data-entree="diagonale" aria-labelledby="t-s3">
   <div class="fond" aria-hidden="true"><img src="img/fond-03.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">G3</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 03 · LE PLAN DE LIGNE</p>
-      <p class="numero" aria-hidden="true">III</p>
-      <p class="lore">Trois tronçons, une seule ligne : chaque module passe le relais au suivant.</p>
-      <h2 id="t3" class="titre">Notre architecture</h2>
-      <p class="message">Trois modules qui s'emboîtent, avec les paramètres du groupe G3.</p>
-      <ul class="puces">
-        <li>2 900 / 3 100 Hz</li><li>300 bauds</li><li>adresse 0x13</li><li>N = 64 octets</li>
-      </ul>
-    </div>
-    <div class="visuel visuel--pile">
-      <div class="modules">
-        <article class="module"><p class="module__n">Module 1</p><h3>Préparer</h3><p>compression · trame HDLC · CRC-16</p></article>
-        <article class="module"><p class="module__n">Module 2</p><h3>Moduler</h3><p>FSK · 8N1 · démodulation</p></article>
-        <article class="module"><p class="module__n">Module 3</p><h3>Fiabiliser</h3><p>ARQ · mesures du canal</p></article>
-      </div>
-      <figure class="spectre">
-        <svg viewBox="0 0 600 230" role="img" aria-label="Spectre : nos deux fréquences à 2 900 et 3 100 hertz, loin de l'essentiel de la voix">
-          <rect class="spectre__voix" x="31" y="40" width="101" height="150"/>
-          <text class="spectre__etiq" x="36" y="32">l'essentiel de la voix</text>
-          <line class="spectre__axe" x1="20" y1="190" x2="580" y2="190"/>
-          <g class="spectre__graduations">
-            <text x="20" y="212">0</text><text x="132" y="212">1 kHz</text><text x="244" y="212">2 kHz</text>
-            <text x="356" y="212">3 kHz</text><text x="468" y="212">4 kHz</text><text x="555" y="212">5</text>
-          </g>
-          <line class="spectre__raie spectre__raie--0" x1="345" y1="190" x2="345" y2="60"/>
-          <line class="spectre__raie spectre__raie--1" x1="367" y1="190" x2="367" y2="60"/>
-          <text class="spectre__val" x="300" y="50">2 900</text><text class="spectre__val" x="372" y="50">3 100 Hz</text>
-        </svg>
-        <figcaption>Hors de l'essentiel de la voix, dans la bande du haut-parleur et du micro.</figcaption>
-      </figure>
-    </div>
+  <div class="voile voile--fort" aria-hidden="true"></div>
+  <div class="plan__cartouche">
+    <p class="numero" aria-hidden="true">III</p>
+    <h2 id="t-s3" class="titre vif">Notre architecture</h2>
+    <p class="lore">Trois lignes, une seule correspondance : chaque module passe le relais au suivant.</p>
+    <ul class="plan__legende">
+      <li style="--l: var(--m1)">Module 1 — préparer</li>
+      <li style="--l: var(--m2)">Module 2 — moduler</li>
+      <li style="--l: var(--m3)">Module 3 — fiabiliser</li>
+    </ul>
   </div>
+  <svg class="plan__carte" viewBox="0 0 1600 900" role="img" aria-label="Plan des trois modules : fichier, compression, trame HDLC, CRC-16 ; puis FSK, 8N1, démodulation ; puis ARQ, mesures, fichier reçu. Fréquences 2 900 et 3 100 hertz.">
+    <path class="ligne ligne--m1" d="M120 780 H380 L540 620 H820"/>
+    <path class="ligne ligne--m2" d="M820 620 L980 470 H1440"/>
+    <path class="ligne ligne--m3" d="M1440 470 V650 L1280 810 H980"/>
+    <g class="arrets">
+      <g class="arret" style="--l: var(--m1)"><circle cx="120" cy="780" r="13"/><text x="100" y="835">Fichier</text></g>
+      <g class="arret" style="--l: var(--m1)"><circle cx="380" cy="780" r="13"/><text x="330" y="835">Compression</text></g>
+      <g class="arret" style="--l: var(--m1)"><circle cx="560" cy="620" r="13"/><text x="470" y="590">Trame HDLC</text></g>
+      <g class="arret arret--corresp"><circle cx="820" cy="620" r="20"/><text x="760" y="680">CRC-16</text></g>
+      <g class="arret" style="--l: var(--m2)"><circle cx="980" cy="470" r="13"/><text x="930" y="440">FSK</text></g>
+      <g class="arret" style="--l: var(--m2)"><circle cx="1210" cy="470" r="13"/><text x="1175" y="440">8N1</text></g>
+      <g class="arret arret--corresp"><circle cx="1440" cy="470" r="20"/><text x="1340" y="430">Démodulation</text></g>
+      <g class="arret" style="--l: var(--m3)"><circle cx="1440" cy="650" r="13"/><text x="1470" y="658">ARQ</text></g>
+      <g class="arret" style="--l: var(--m3)"><circle cx="1280" cy="810" r="13"/><text x="1240" y="865">Mesures</text></g>
+      <g class="arret" style="--l: var(--m3)"><circle cx="980" cy="810" r="13"/><text x="910" y="865">Fichier reçu</text></g>
+    </g>
+    <g class="plan__bande">
+      <text class="plan__bande-titre" x="1000" y="90">Plan de bande</text>
+      <rect class="plan__voix" x="1006" y="120" width="76" height="140"/>
+      <text class="plan__petit" x="1006" y="112">voix</text>
+      <line class="plan__axe" x1="990" y1="260" x2="1560" y2="260"/>
+      <text class="plan__petit" x="985" y="285">0</text><text class="plan__petit" x="1210" y="285">3 kHz</text><text class="plan__petit" x="1530" y="285">5 kHz</text>
+      <line class="plan__raie" x1="1325" y1="260" x2="1325" y2="140"/>
+      <line class="plan__raie" x1="1347" y1="260" x2="1347" y2="140"/>
+      <text class="plan__val" x="1270" y="130">2 900</text><text class="plan__val" x="1355" y="130">3 100 Hz</text>
+    </g>
+  </svg>
+  <ul class="plan__params">
+    <li>2 900 / 3 100 Hz</li><li>300 bauds</li><li>adresse 0x13</li><li>N = 64 octets</li>
+  </ul>
 </section>
 
-<!-- ============================================================ IV -->
-<section class="station" id="s4" data-membre="enock" aria-labelledby="t4">
+<!-- ================================================================ TRONÇON II · bleu -->
+<section class="page interlude" id="t2" data-membre="enock" data-troncon="II" data-entree="rideau" aria-labelledby="ti2">
   <div class="fond" aria-hidden="true"><img src="img/fond-04.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">CRC</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 04 · LE VERROU</p>
-      <p class="numero" aria-hidden="true">IV</p>
-      <p class="lore">Chaque trame part scellée : un seul bit change, et le cadenas refuse de s'ouvrir.</p>
-      <h2 id="t4" class="titre">Préparer les données</h2>
-      <p class="message">Module 1 : transformer un fichier en trames robustes et vérifiables.</p>
-      <ul class="points">
-        <li>Compression du fichier avant l'envoi</li>
-        <li>Trame TLM-HDLC : fanions 0x7E, adresse, contrôle, longueur, données</li>
-        <li>Bit stuffing : un 0 inséré après cinq 1 (<code>11111 → 111110</code>)</li>
-        <li>CRC-16/CCITT : à l'arrivée, le contrôle doit valoir <code>0x29B1</code></li>
-      </ul>
+  <div class="interlude__voile" aria-hidden="true"></div>
+  <div class="interlude__scene">
+    <p class="interlude__chiffre" aria-hidden="true">II</p>
+    <h2 id="ti2" class="interlude__titre vif">Changement d'opérateur</h2>
+    <div class="tableau" role="img" aria-label="Tableau des départs : tronçon II bleu, opérateur MUTOMBO MUSAKA DIKONZO ENOCK, arrêts IV Le Verrou et V Le Chant">
+      <div class="tableau__rang"><span class="tableau__lib">Ligne</span><span class="tableau__val" data-texte="0x13 — PRÉPARER, MODULER"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Tronçon</span><span class="tableau__val" data-texte="II · BLEU"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Opérateur</span><span class="tableau__val" data-texte="MUTOMBO MUSAKA DIKONZO ENOCK"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrêts</span><span class="tableau__val" data-texte="IV LE VERROU  V LE CHANT"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Départ</span><span class="tableau__val" data-texte="À L'HEURE"></span></div>
     </div>
-    <div class="visuel">
-      <img class="objet objet--cadenas" src="img/obj-cadenas.webp" alt="Cadenas ancien en fer rouillé" data-vitesse="1.2">
-      <ol class="trame" aria-label="Les champs d'une trame">
-        <li>7E</li><li>13</li><li>CTRL</li><li>LG</li><li class="trame__donnees">DONNÉES · 64 octets</li><li class="trame__crc">CRC-16</li><li>7E</li>
-      </ol>
-      <p class="verdict" aria-hidden="true">contrôle = 0x29B1 · trame acceptée</p>
-    </div>
+    <p class="journal-lore">Avant de partir, chaque fichier est découpé en trames, scellé par un code de contrôle, puis transformé en chant : deux notes, une pour le 0, une pour le 1.</p>
   </div>
+  <img class="train" src="img/obj-locomotive.webp" alt="" aria-hidden="true">
+  <div class="troncon-trait" aria-hidden="true"></div>
 </section>
 
-<!-- ============================================================ V -->
-<section class="station" id="s5" data-membre="enock" aria-labelledby="t5">
+<!-- ================================================================ IV · LE VERROU (un bit change) -->
+<section class="page station st-verrou" id="s4" data-membre="enock" data-entree="iris" aria-labelledby="t-s4">
+  <div class="fond" aria-hidden="true"><img src="img/fond-04.webp" alt="" loading="lazy"></div>
+  <div class="voile voile--centre" aria-hidden="true"></div>
+  <p class="verrou__vertical vif" aria-hidden="true">Le Verrou</p>
+  <img class="verrou__cadenas" src="img/obj-cadenas.webp" alt="Cadenas ancien en fer rouillé">
+  <div class="verrou__centre">
+    <p class="numero numero--petit" aria-hidden="true">IV</p>
+    <h2 id="t-s4" class="titre vif">Préparer les données</h2>
+    <p class="lore">Chaque trame part scellée : un seul bit change, et le cadenas refuse de s'ouvrir.</p>
+    <ol class="verrou__trame" aria-label="Les champs d'une trame HDLC">
+      <li>7E</li><li>13</li><li>CTRL</li><li>LG</li><li class="verrou__donnees">données</li><li class="verrou__crc">CRC-16</li><li>7E</li>
+    </ol>
+    <p class="verrou__legende">Les données « G3 », bit par bit :</p>
+    <ol class="verrou__bits" aria-label="Bits des données G3 : 0100 0111 0011 0011"></ol>
+    <p class="verrou__resultat" aria-live="off"><span class="verrou__ok">contrôle = 0x29B1 · trame acceptée</span><span class="verrou__ko">contrôle ≠ 0x29B1 · trame refusée → NAK</span></p>
+  </div>
+  <ul class="verrou__notes">
+    <li>Compression du fichier avant l'envoi</li>
+    <li>Trame TLM-HDLC : fanions 0x7E, adresse, contrôle, longueur, données</li>
+    <li>Bit stuffing : un 0 après cinq 1 (<code>11111 → 111110</code>)</li>
+    <li>CRC-16/CCITT : à l'arrivée, le contrôle doit valoir <code>0x29B1</code></li>
+  </ul>
+</section>
+
+<!-- ================================================================ V · LE CHANT (écran d'oscilloscope) -->
+<section class="page station st-chant" id="s5" data-membre="enock" data-entree="volet" aria-labelledby="t-s5">
   <div class="fond" aria-hidden="true"><img src="img/fond-05.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">FSK</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 05 · LE CHANT</p>
-      <p class="numero" aria-hidden="true">V</p>
-      <p class="lore">Ici, chaque bit chante : grave pour 0, aigu pour 1.</p>
-      <h2 id="t5" class="titre">Moduler en FSK</h2>
-      <p class="message">Module 2 : chaque bit devient une fréquence, 2 900 Hz pour 0 et 3 100 Hz pour 1.</p>
-      <ul class="points">
-        <li>FSK à phase continue, 160 échantillons par bit à 48 kHz</li>
-        <li>Format 8N1 : un bit de start, 8 bits, un bit de stop</li>
-        <li>Démodulation par comparaison d'énergie ; bande de Carson ≈ 800 Hz</li>
-        <li>Compatible Bell 103 (1 070 / 1 270 Hz) pour l'échange entre groupes</li>
-      </ul>
-    </div>
-    <div class="visuel visuel--pile">
-      <img class="objet objet--oscillo" src="img/obj-oscilloscope.webp" alt="Oscilloscope ancien à écran rond" data-vitesse="1.15">
-      <figure class="ecran">
-        <p class="ecran__titre">L'adresse 0x13 en 8N1</p>
-        <ol class="bits" aria-label="start 0, puis 1 1 0 0 1 0 0 0 (bit de poids faible en premier), stop 1"></ol>
-        <svg class="onde onde--fsk" viewBox="0 0 1000 160" aria-hidden="true"><path id="onde-fsk"/></svg>
-        <figcaption>start · 8 bits (poids faible en premier) · stop — 3,3 ms par bit</figcaption>
-      </figure>
-    </div>
+  <div class="chant__grille" aria-hidden="true"></div>
+  <div class="chant__lectures">
+    <p>CH1 · FSK · 300 Bd</p>
+    <p>f0 2 900 Hz · f1 3 100 Hz · 48 kHz</p>
   </div>
+  <div class="chant__tete">
+    <p class="numero numero--petit" aria-hidden="true">V</p>
+    <h2 id="t-s5" class="titre vif">Moduler en FSK</h2>
+    <p class="lore">Ici, chaque bit chante : grave pour 0, aigu pour 1.</p>
+  </div>
+  <div class="chant__ecran">
+    <ol class="chant__bits" aria-label="L'adresse 0x13 en 8N1 : start 0, puis 1 1 0 0 1 0 0 0 (poids faible en premier), stop 1"></ol>
+    <svg class="onde chant__onde" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path id="onde-fsk"/></svg>
+    <span class="chant__spot" aria-hidden="true"></span>
+  </div>
+  <ul class="chant__notes">
+    <li><b>Phase continue</b> 160 échantillons par bit à 48 kHz</li>
+    <li><b>8N1</b> un start, 8 bits, un stop</li>
+    <li><b>Démodulation</b> comparaison d'énergie ; Carson ≈ 800 Hz</li>
+    <li><b>Bell 103</b> 1 070 / 1 270 Hz pour l'échange entre groupes</li>
+  </ul>
+  <img class="chant__oscillo" src="img/obj-oscilloscope.webp" alt="" aria-hidden="true">
 </section>
 
-<!-- ============================================================ VI -->
-<section class="station" id="s6" data-membre="harmony" aria-labelledby="t6">
+<!-- ================================================================ TRONÇON III · ocre -->
+<section class="page interlude" id="t3" data-membre="harmony" data-troncon="III" data-entree="cercle" aria-labelledby="ti3">
   <div class="fond" aria-hidden="true"><img src="img/fond-06.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">ACK</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 06 · LE CHEF DE GARE</p>
-      <p class="numero" aria-hidden="true">VI</p>
-      <p class="lore">Le chef de gare attend la réponse. Pas de réponse ? On renvoie.</p>
-      <h2 id="t6" class="titre">Fiabiliser&nbsp;: l'ARQ</h2>
-      <p class="message">Module 3 : si une trame se perd, on la renvoie, automatiquement (stop-and-wait).</p>
-      <ul class="points">
-        <li>Trame I → ACK ou NAK ; semi-duplex, chacun parle à son tour</li>
-        <li>Délai de 3 s, 5 tentatives au plus, doublons ignorés</li>
-        <li>Jalon J6 : retransmission provoquée, fichier intact</li>
-      </ul>
+  <div class="interlude__voile" aria-hidden="true"></div>
+  <div class="interlude__scene">
+    <p class="interlude__chiffre" aria-hidden="true">III</p>
+    <h2 id="ti3" class="interlude__titre vif">Changement d'opératrice</h2>
+    <div class="tableau" role="img" aria-label="Tableau des départs : tronçon III ocre, opératrice MASANGU DYANGU HARMONY, arrêts VI Le Chef de gare et VII L'Express">
+      <div class="tableau__rang"><span class="tableau__lib">Ligne</span><span class="tableau__val" data-texte="0x13 — FIABILISER, ACCÉLÉRER"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Tronçon</span><span class="tableau__val" data-texte="III · OCRE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Opératrice</span><span class="tableau__val" data-texte="MASANGU DYANGU HARMONY"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrêts</span><span class="tableau__val" data-texte="VI CHEF DE GARE  VII EXPRESS"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Départ</span><span class="tableau__val" data-texte="RETARD POSSIBLE : 3 S"></span></div>
     </div>
-    <div class="visuel">
-      <img class="objet objet--horloge" src="img/obj-horloge.webp" alt="Horloge de gare ancienne" data-vitesse="1.3">
-      <svg class="chrono" viewBox="0 0 600 520" role="img" aria-label="Chronogramme : trame I0 acquittée ; trame I1 perdue ; après 3 secondes elle est renvoyée puis acquittée">
-        <defs>
-          <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
-        </defs>
-        <text class="chrono__acteur" x="110" y="26">ÉMETTEUR</text>
-        <text class="chrono__acteur" x="490" y="26">RÉCEPTEUR</text>
-        <line class="chrono__vie" x1="110" y1="40" x2="110" y2="500"/>
-        <line class="chrono__vie" x1="490" y1="40" x2="490" y2="500"/>
-        <g class="chrono__pas"><line class="chrono__fl" x1="110" y1="60" x2="490" y2="110" marker-end="url(#fleche)"/><text x="230" y="70">I(0)</text></g>
-        <g class="chrono__pas chrono__pas--ack"><line class="chrono__fl" x1="490" y1="125" x2="110" y2="175" marker-end="url(#fleche)"/><text x="330" y="170">ACK</text></g>
-        <g class="chrono__pas chrono__pas--perdu"><line class="chrono__fl" x1="110" y1="205" x2="320" y2="233"/><text x="170" y="210">I(1)</text>
-          <path class="chrono__croix" d="M308 221 l24 24 M332 221 l-24 24"/><text class="chrono__note" x="345" y="245">perdue</text></g>
-        <g class="chrono__pas chrono__pas--delai"><path class="chrono__accolade" d="M95 205 h-12 v130 h12"/><text class="chrono__note" x="20" y="275">3 s</text></g>
-        <g class="chrono__pas"><line class="chrono__fl" x1="110" y1="340" x2="490" y2="390" marker-end="url(#fleche)"/><text x="200" y="345">I(1) renvoyée</text></g>
-        <g class="chrono__pas chrono__pas--ack"><line class="chrono__fl" x1="490" y1="405" x2="110" y2="455" marker-end="url(#fleche)"/><text x="330" y="450">ACK</text></g>
-      </svg>
-    </div>
+    <p class="journal-lore">Sur la voie, des trames se perdent. Quelqu'un doit attendre la réponse, compter jusqu'à trois, et renvoyer. Puis on tente l'express : plus vite, mais plus fragile.</p>
   </div>
+  <img class="train" src="img/obj-locomotive.webp" alt="" aria-hidden="true">
+  <div class="troncon-trait" aria-hidden="true"></div>
 </section>
 
-<!-- ============================================================ VII -->
-<section class="station" id="s7" data-membre="harmony" aria-labelledby="t7">
+<!-- ================================================================ VI · LE CHEF DE GARE (horloge + chronogramme) -->
+<section class="page station st-gare" id="s6" data-membre="harmony" data-entree="rideau" aria-labelledby="t-s6">
+  <div class="fond" aria-hidden="true"><img src="img/fond-06.webp" alt="" loading="lazy"></div>
+  <div class="voile voile--fort" aria-hidden="true"></div>
+  <svg class="gare__chrono" viewBox="0 0 1600 900" role="img" aria-label="Chronogramme : I(0) puis ACK ; I(1) perdue ; après 3 secondes, I(1) renvoyée puis ACK">
+    <defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+    <text class="gare__acteur" x="230" y="150">Émetteur</text><text class="gare__acteur" x="1370" y="150">Récepteur</text>
+    <line class="gare__vie" x1="230" y1="170" x2="230" y2="860"/><line class="gare__vie" x1="1370" y1="170" x2="1370" y2="860"/>
+    <g class="gare__pas"><line class="gare__fl" x1="230" y1="200" x2="1370" y2="300" marker-end="url(#fleche)"/><text x="300" y="200">I(0)</text></g>
+    <g class="gare__pas gare__pas--ack"><line class="gare__fl" x1="1370" y1="320" x2="230" y2="420" marker-end="url(#fleche)"/><text x="1200" y="300">ACK</text></g>
+    <g class="gare__pas gare__pas--perdu"><line class="gare__fl" x1="230" y1="450" x2="560" y2="480"/><text x="300" y="445">I(1)</text>
+      <path class="gare__croix" d="M545 465 l30 30 M575 465 l-30 30"/><text class="gare__note" x="590" y="500">perdue</text></g>
+    <g class="gare__pas gare__pas--delai"><path class="gare__accolade" d="M205 450 h-16 v210 h16"/><text class="gare__note" x="120" y="560">3 s</text></g>
+    <g class="gare__pas"><line class="gare__fl" x1="230" y1="665" x2="1370" y2="765" marker-end="url(#fleche)"/><text x="300" y="660">I(1) renvoyée</text></g>
+    <g class="gare__pas gare__pas--ack"><line class="gare__fl" x1="1370" y1="780" x2="230" y2="860" marker-end="url(#fleche)"/><text x="1200" y="770">ACK</text></g>
+  </svg>
+  <svg class="gare__horloge" viewBox="0 0 400 400" aria-hidden="true">
+    <circle class="h__cadre" cx="200" cy="200" r="190"/><circle class="h__face" cx="200" cy="200" r="172"/>
+    <g class="h__graduations"></g>
+    <text class="h__chiffre" x="200" y="78">XII</text><text class="h__chiffre" x="330" y="212">III</text>
+    <text class="h__chiffre" x="200" y="342">VI</text><text class="h__chiffre" x="70" y="212">IX</text>
+    <text class="h__marque" x="200" y="140">DÉLAI</text>
+    <line class="h__heure" x1="200" y1="200" x2="200" y2="120"/>
+    <line class="h__minute" x1="200" y1="200" x2="200" y2="70"/>
+    <line class="h__seconde" x1="200" y1="230" x2="200" y2="52"/>
+    <circle class="h__axe" cx="200" cy="200" r="9"/>
+    <text class="h__compte" x="200" y="285">0 s</text>
+  </svg>
+  <div class="gare__tete">
+    <p class="numero numero--petit" aria-hidden="true">VI</p>
+    <h2 id="t-s6" class="titre vif">Fiabiliser&nbsp;: l'ARQ</h2>
+    <p class="lore">Le chef de gare attend la réponse. Pas de réponse ? On renvoie.</p>
+  </div>
+  <ul class="gare__notes">
+    <li>Trame I → ACK ou NAK ; semi-duplex, chacun parle à son tour</li>
+    <li>Délai de 3 s, 5 tentatives au plus, doublons ignorés</li>
+    <li>Jalon J6 : retransmission provoquée, fichier intact</li>
+  </ul>
+</section>
+
+<!-- ================================================================ VII · L'EXPRESS (vitesse) -->
+<section class="page station st-express" id="s7" data-membre="harmony" data-entree="volet" aria-labelledby="t-s7">
   <div class="fond" aria-hidden="true"><img src="img/fond-07.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">×4</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 07 · L'EXPRESS</p>
-      <p class="numero" aria-hidden="true">VII</p>
-      <p class="lore">L'express va plus vite, et pardonne moins.</p>
-      <h2 id="t7" class="titre">Accélérer</h2>
-      <p class="message">Option : aller plus vite coûte de la robustesse.</p>
-      <ul class="points">
-        <li>Bell 202 : 1 200 bauds, 1 200 / 2 200 Hz (convention inverse), sur câble</li>
-        <li>FSK à 4 fréquences : 2 bits par symbole, D = n · R</li>
-        <li>Compromis : plus de débit, plus de bande, plus de sensibilité au bruit</li>
-      </ul>
-    </div>
-    <div class="visuel visuel--pile">
-      <div class="compteurs">
-        <p class="compteur"><span class="compteur__val" data-de="300" data-a="1200">300</span><span class="compteur__unite">bauds</span></p>
-        <div class="bande" aria-hidden="true"><div class="bande__barre"></div></div>
-        <p class="bande__legende">bande de Carson : <span class="compteur__val" data-de="800" data-a="3400">800</span> Hz</p>
-      </div>
-      <img class="objet objet--loco" src="img/obj-locomotive.webp" alt="Locomotive à vapeur">
-    </div>
+  <div class="voile voile--centre" aria-hidden="true"></div>
+  <div class="express__vitesse" aria-hidden="true"></div>
+  <div class="express__tete">
+    <p class="numero numero--petit" aria-hidden="true">VII</p>
+    <h2 id="t-s7" class="titre vif">Accélérer</h2>
+    <p class="lore">L'express va plus vite, et pardonne moins.</p>
   </div>
+  <p class="express__compteur"><span class="compteur__val vif" data-de="300" data-a="1200">300</span><span class="express__unite">bauds</span></p>
+  <div class="express__bande">
+    <div class="express__barre" aria-hidden="true"></div>
+    <p>bande de Carson : <span class="compteur__val" data-de="800" data-a="3400">800</span> Hz</p>
+  </div>
+  <svg class="filtres" aria-hidden="true" width="0" height="0"><filter id="flou-vitesse"><feGaussianBlur stdDeviation="14 0"/></filter></svg>
+  <img class="express__loco" src="img/obj-locomotive.webp" alt="Locomotive à vapeur lancée à pleine vitesse">
+  <ol class="express__voies">
+    <li><b>Bell 202</b> 1 200 bauds, 1 200 / 2 200 Hz (convention inverse), sur câble</li>
+    <li><b>FSK à 4 fréquences</b> 2 bits par symbole : D = n · R</li>
+    <li><b>Compromis</b> plus de débit, plus de bande, plus de sensibilité au bruit</li>
+  </ol>
 </section>
 
-<!-- ============================================================ VIII -->
-<section class="station" id="s8" data-membre="rebecca" aria-labelledby="t8">
+<!-- ================================================================ TRONÇON IV · vert -->
+<section class="page interlude" id="t4" data-membre="rebecca" data-troncon="IV" data-entree="diagonale" aria-labelledby="ti4">
   <div class="fond" aria-hidden="true"><img src="img/fond-08.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">TEB</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 08 · L'ARPENTEUR</p>
-      <p class="numero" aria-hidden="true">VIII</p>
-      <p class="lore">Avant de juger la voie, on la mesure.</p>
-      <h2 id="t8" class="titre">Caractériser le canal</h2>
-      <p class="message">Mesurer avant de conclure : bande, rapport S/B, TEB, distance.</p>
-      <ul class="points">
-        <li>Bande passante par bruit blanc : <b data-mesure="bande_3dB" data-unite=" Hz">—</b> à −3 dB, <b data-mesure="bande_10dB" data-unite=" Hz">—</b> à −10 dB</li>
-        <li>Rapport S/B : 5 s de silence, puis 5 s de signal → <b data-mesure="sb_dB" data-unite=" dB">—</b></li>
-        <li>TEB à 0,25 m, 0,5 m et 1 m ; capacité de Shannon C = B · log₂(1 + S/B)</li>
-      </ul>
+  <div class="interlude__voile" aria-hidden="true"></div>
+  <div class="interlude__scene">
+    <p class="interlude__chiffre" aria-hidden="true">IV</p>
+    <h2 id="ti4" class="interlude__titre vif">Changement d'opératrice</h2>
+    <div class="tableau" role="img" aria-label="Tableau des départs : tronçon IV vert, opératrice KATSHAK A KAPEND REBECCA, arrêts VIII L'Arpenteur et IX La Cathédrale des échos">
+      <div class="tableau__rang"><span class="tableau__lib">Ligne</span><span class="tableau__val" data-texte="0x13 — MESURER LE CANAL"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Tronçon</span><span class="tableau__val" data-texte="IV · VERT"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Opératrice</span><span class="tableau__val" data-texte="KATSHAK A KAPEND REBECCA"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrêts</span><span class="tableau__val" data-texte="VIII ARPENTEUR  IX ÉCHOS"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Départ</span><span class="tableau__val" data-texte="APRÈS MESURE"></span></div>
     </div>
-    <div class="visuel visuel--pile">
-      <div class="distance" aria-hidden="true">
-        <span class="pc pc--a">PC émetteur</span>
-        <span class="distance__fil"><span class="distance__val">0,25 m</span></span>
-        <span class="pc pc--b">PC récepteur</span>
-      </div>
-      <figure class="courbe">
-        <svg viewBox="0 0 600 300" role="img" aria-label="Le taux d'erreur binaire augmente avec la distance">
-          <line class="courbe__axe" x1="50" y1="260" x2="580" y2="260"/>
-          <line class="courbe__axe" x1="50" y1="260" x2="50" y2="20"/>
-          <text class="courbe__etiq" x="560" y="290">d</text><text class="courbe__etiq" x="10" y="30">TEB</text>
-          <path class="courbe__trace" d="M60 250 C 200 248, 300 235, 380 200 S 520 80, 570 40"/>
-          <g class="courbe__pt" style="--x:150px"><circle cx="150" cy="247" r="7"/><text x="122" y="285">0,25 m</text><text class="courbe__v" x="138" y="232" data-mesure="teb_025">—</text></g>
-          <g class="courbe__pt"><circle cx="300" cy="234" r="7"/><text x="278" y="285">0,5 m</text><text class="courbe__v" x="288" y="218" data-mesure="teb_05">—</text></g>
-          <g class="courbe__pt"><circle cx="540" cy="62" r="7"/><text x="526" y="285">1 m</text><text class="courbe__v" x="470" y="58" data-mesure="teb_1">—</text></g>
-        </svg>
-      </figure>
-    </div>
+    <p class="journal-lore">On ne répare pas une voie qu'on n'a pas mesurée. Bande, bruit, distance : et au bout du tunnel, une cathédrale où notre propre voix nous revient.</p>
   </div>
+  <img class="train" src="img/obj-locomotive.webp" alt="" aria-hidden="true">
+  <div class="troncon-trait" aria-hidden="true"></div>
 </section>
 
-<!-- ============================================================ IX -->
-<section class="station" id="s9" data-membre="rebecca" aria-labelledby="t9">
+<!-- ================================================================ VIII · L'ARPENTEUR (le ruban) -->
+<section class="page station st-arpenteur" id="s8" data-membre="rebecca" data-entree="iris" aria-labelledby="t-s8">
+  <div class="fond" aria-hidden="true"><img src="img/fond-08.webp" alt="" loading="lazy"></div>
+  <div class="voile voile--fort" aria-hidden="true"></div>
+  <div class="arp__tete">
+    <p class="numero numero--petit" aria-hidden="true">VIII</p>
+    <h2 id="t-s8" class="titre vif">Caractériser le canal</h2>
+    <p class="lore">Avant de juger la voie, on la mesure.</p>
+  </div>
+  <dl class="arp__mesures">
+    <div><dt>Bande passante (bruit blanc)</dt><dd><b data-mesure="bande_3dB" data-unite=" Hz">—</b> à −3 dB · <b data-mesure="bande_10dB" data-unite=" Hz">—</b> à −10 dB</dd></div>
+    <div><dt>Rapport S/B (5 s de silence, 5 s de signal)</dt><dd><b data-mesure="sb_dB" data-unite=" dB">—</b></dd></div>
+    <div><dt>Capacité de Shannon</dt><dd>C = B · log₂(1 + S/B)</dd></div>
+  </dl>
+  <div class="arp__ruban" aria-hidden="true">
+    <span class="arp__pc arp__pc--a">émetteur</span>
+    <span class="arp__metre"><span class="arp__distance">0,25 m</span></span>
+    <span class="arp__pc arp__pc--b">récepteur</span>
+  </div>
+  <figure class="arp__courbe">
+    <svg viewBox="0 0 1400 300" role="img" aria-label="Le taux d'erreur binaire augmente avec la distance">
+      <line class="courbe__axe" x1="40" y1="260" x2="1380" y2="260"/>
+      <path class="courbe__trace" d="M40 254 C 400 252, 700 240, 900 205 S 1250 70, 1380 30"/>
+      <g class="courbe__pt"><circle cx="300" cy="251" r="9"/><text x="270" y="292">0,25 m</text><text class="courbe__v" x="285" y="228" data-mesure="teb_025">—</text></g>
+      <g class="courbe__pt"><circle cx="640" cy="243" r="9"/><text x="612" y="292">0,5 m</text><text class="courbe__v" x="625" y="220" data-mesure="teb_05">—</text></g>
+      <g class="courbe__pt"><circle cx="1290" cy="70" r="9"/><text x="1270" y="292">1 m</text><text class="courbe__v" x="1200" y="62" data-mesure="teb_1">—</text></g>
+      <text class="courbe__etiq" x="44" y="40">TEB</text>
+    </svg>
+  </figure>
+</section>
+
+<!-- ================================================================ IX · LA CATHÉDRALE DES ÉCHOS (symétrie) -->
+<section class="page station st-echos" id="s9" data-membre="rebecca" data-entree="cercle" aria-labelledby="t-s9">
   <div class="fond" aria-hidden="true"><img src="img/fond-09.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <svg class="echos" viewBox="0 0 800 800" aria-hidden="true">
+  <div class="voile voile--centre" aria-hidden="true"></div>
+  <svg class="echos__anneaux" viewBox="0 0 800 800" aria-hidden="true">
     <circle cx="400" cy="400" r="60"/><circle cx="400" cy="400" r="120"/><circle cx="400" cy="400" r="180"/>
     <circle cx="400" cy="400" r="240"/><circle cx="400" cy="400" r="300"/><circle cx="400" cy="400" r="360"/>
   </svg>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 09 · LA CATHÉDRALE DES ÉCHOS</p>
-      <p class="numero" aria-hidden="true">IX</p>
+  <div class="echos__tete">
+    <p class="numero numero--petit" aria-hidden="true">IX</p>
+    <h2 id="t-s9" class="titre vif">Théorie contre mesure</h2>
+    <div class="echos__lore">
       <p class="lore">Le bruit n'est pas l'ennemi : c'est notre propre voix qui revient.</p>
-      <h2 id="t9" class="titre">Théorie contre mesure</h2>
-      <p class="message">Pourquoi sommes-nous si loin de Shannon ?</p>
-      <ul class="points">
-        <li>Le tableau de synthèse : WAV, câble, air 0,5 m, air 1 m</li>
-        <li>Bande peu utilisée, 1 bit par symbole, surcoût du protocole</li>
-        <li>Par l'air, le TEB explose malgré un bon S/B : c'est l'écho</li>
-      </ul>
-    </div>
-    <div class="visuel">
-      <div class="colonnes">
-        <figure class="colonne colonne--shannon"><div class="colonne__fut"></div><figcaption>Capacité de Shannon<br><b data-mesure="shannon" data-unite=" bit/s">—</b></figcaption></figure>
-        <figure class="colonne colonne--utile"><div class="colonne__fut"></div><figcaption>Débit utile mesuré<br><b data-mesure="debit_utile" data-unite=" bit/s">—</b></figcaption></figure>
-      </div>
+      <p class="lore echos__copie" aria-hidden="true">Le bruit n'est pas l'ennemi : c'est notre propre voix qui revient.</p>
+      <p class="lore echos__copie" aria-hidden="true">Le bruit n'est pas l'ennemi : c'est notre propre voix qui revient.</p>
+      <p class="lore echos__copie" aria-hidden="true">Le bruit n'est pas l'ennemi : c'est notre propre voix qui revient.</p>
     </div>
   </div>
+  <figure class="pilier pilier--shannon"><div class="pilier__fut"></div><figcaption>Capacité de Shannon<br><b data-mesure="shannon" data-unite=" bit/s">—</b></figcaption></figure>
+  <figure class="pilier pilier--utile"><div class="pilier__fut"></div><figcaption>Débit utile mesuré<br><b data-mesure="debit_utile" data-unite=" bit/s">—</b></figcaption></figure>
+  <ul class="echos__notes">
+    <li>Le tableau de synthèse : WAV, câble, air 0,5 m, air 1 m</li>
+    <li>Bande peu utilisée, 1 bit par symbole, surcoût du protocole</li>
+    <li>Par l'air, le TEB explose malgré un bon S/B : c'est l'écho</li>
+  </ul>
 </section>
 
-<!-- ============================================================ X -->
-<section class="station" id="s10" data-membre="victoire" aria-labelledby="t10">
+<!-- ================================================================ TRONÇON V · ivoire -->
+<section class="page interlude" id="t5" data-membre="victoire" data-troncon="V" data-entree="rideau" aria-labelledby="ti5">
   <div class="fond" aria-hidden="true"><img src="img/fond-10.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <p class="geant" aria-hidden="true" data-vitesse="0.5">BUG</p>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 10 · LE CARNET DE BORD</p>
-      <p class="numero" aria-hidden="true">X</p>
-      <p class="lore">Ce qui a cassé, et comment nous l'avons réparé.</p>
-      <h2 id="t10" class="titre">Difficultés et usage de l'IA</h2>
-      <ol class="journal">
-        <li><b>01/12 · échec par l'air.</b> Faux NAK sur le bruit de la pièce, écho, traitements du micro Windows.</li>
-        <li><b>Correction.</b> Une porteuse d'au moins 0,1 s est exigée ; un NAK n'est envoyé que pour une vraie trame G3 abîmée.</li>
-        <li><b>IA déclarée.</b> Une erreur de l'IA, détectée par un test, puis corrigée.</li>
-      </ol>
+  <div class="interlude__voile" aria-hidden="true"></div>
+  <div class="interlude__scene">
+    <p class="interlude__chiffre" aria-hidden="true">V</p>
+    <h2 id="ti5" class="interlude__titre vif">Dernier tronçon</h2>
+    <div class="tableau" role="img" aria-label="Tableau des départs : tronçon V ivoire, opératrice NDALA MWENZE VICTOIRE, arrêts X Le Carnet de bord et XI L'Arrivée, terminus">
+      <div class="tableau__rang"><span class="tableau__lib">Ligne</span><span class="tableau__val" data-texte="0x13 — TERMINUS"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Tronçon</span><span class="tableau__val" data-texte="V · IVOIRE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Opératrice</span><span class="tableau__val" data-texte="NDALA MWENZE VICTOIRE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrêts</span><span class="tableau__val" data-texte="X CARNET  XI ARRIVÉE"></span></div>
+      <div class="tableau__rang"><span class="tableau__lib">Arrivée</span><span class="tableau__val" data-texte="EN DIRECT"></span></div>
     </div>
-    <div class="visuel visuel--pile">
-      <img class="objet objet--carnet" src="img/obj-carnet.webp" alt="Carnet ancien en cuir rouge" data-vitesse="1.2">
-      <figure class="code">
-        <figcaption>arq.py · decoder_octets — test « trame abîmée »</figcaption>
-<pre class="code__avant" aria-label="Version proposée par l'IA, fausse"><code>t = analyser_corps(morceau)
-trames.append(t)        <em># None ajouté : trame abîmée « reçue »</em></code></pre>
-<pre class="code__apres" aria-label="Version corrigée"><code>t = analyser_corps(morceau)
+    <p class="journal-lore">Le voyage a eu ses pannes. Il est temps de les écrire dans le carnet de bord, puis d'arriver à quai, et de comparer les deux empreintes.</p>
+  </div>
+  <img class="train" src="img/obj-locomotive.webp" alt="" aria-hidden="true">
+  <div class="troncon-trait" aria-hidden="true"></div>
+</section>
+
+<!-- ================================================================ X · LE CARNET DE BORD (page de carnet) -->
+<section class="page station st-carnet" id="s10" data-membre="victoire" data-entree="diagonale" aria-labelledby="t-s10">
+  <div class="fond" aria-hidden="true"><img src="img/fond-10.webp" alt="" loading="lazy"></div>
+  <div class="voile voile--fort" aria-hidden="true"></div>
+  <img class="carnet__objet" src="img/obj-carnet.webp" alt="" aria-hidden="true">
+  <article class="carnet__page">
+    <header class="carnet__tete">
+      <p class="numero numero--petit" aria-hidden="true">X</p>
+      <h2 id="t-s10" class="carnet__titre">Difficultés et usage de l'IA</h2>
+      <p class="carnet__lore">Carnet de bord de la ligne 0x13 — ce qui a cassé, et comment nous l'avons réparé.</p>
+    </header>
+    <ol class="carnet__entrees">
+      <li><time>01/12</time> Échec par l'air. Faux NAK sur le bruit de la pièce, écho, traitements du micro Windows.</li>
+      <li><time>02/12</time> Correction. Une porteuse d'au moins 0,1 s est exigée ; un NAK n'est envoyé que pour une vraie trame G3 abîmée.</li>
+      <li><time>02/12</time> IA déclarée. Une erreur de l'IA, détectée par le test « trame abîmée », puis corrigée.</li>
+    </ol>
+    <figure class="carnet__note">
+      <figcaption>arq.py · decoder_octets</figcaption>
+<pre class="carnet__avant"><code>t = analyser_corps(morceau)
+trames.append(t)   <em># None ajouté !</em></code></pre>
+<pre class="carnet__apres"><code>t = analyser_corps(morceau)
 if t is not None:
     trames.append(t)
 elif ressemble_trame(morceau):
-    rejets += 1         <em># trame G3 abîmée → NAK</em></code></pre>
-      </figure>
-    </div>
-  </div>
+    rejets += 1    <em># → NAK</em></code></pre>
+      <span class="tampon tampon--bug" aria-hidden="true">Bug</span>
+      <span class="tampon tampon--ok" aria-hidden="true">Corrigé</span>
+    </figure>
+  </article>
 </section>
 
-<!-- ============================================================ XI -->
-<section class="station" id="s11" data-membre="victoire" aria-labelledby="t11">
+<!-- ================================================================ XI · L'ARRIVÉE (ticket + terminus) -->
+<section class="page station st-arrivee" id="s11" data-membre="victoire" data-entree="iris" aria-labelledby="t-s11">
   <div class="fond" aria-hidden="true"><img src="img/fond-11.webp" alt="" loading="lazy"></div>
-  <div class="voile" aria-hidden="true"></div>
-  <div class="scene">
-    <div class="texte">
-      <p class="lieu">STATION 11 · L'ARRIVÉE</p>
-      <p class="numero" aria-hidden="true">XI</p>
-      <p class="lore">Deux empreintes, un seul fichier.</p>
-      <h2 id="t11" class="titre">L'Arrivée</h2>
-      <p class="message">Démonstration en direct : un fichier mystère, deux empreintes SHA-256 identiques.</p>
-      <ul class="points">
-        <li>Ce que nous avons appris : mesurer avant de corriger, et tester chaque correction</li>
-        <li>Pour aller plus loin : modulation à plusieurs états, FEC, OFDM, ARQ à fenêtre</li>
-      </ul>
-    </div>
-    <div class="visuel">
-      <article class="ticket" aria-label="Ticket d'arrivée : comparaison des empreintes">
-        <p class="ticket__ligne">LIGNE 0x13 <span>ÉMETTEUR → RÉCEPTEUR</span></p>
-        <p class="ticket__sha"><span>SHA-256 envoyé</span><code id="sha-envoye"></code></p>
-        <p class="ticket__sha"><span>SHA-256 reçu</span><code id="sha-recu"></code></p>
-        <p class="ticket__verdict">IDENTIQUES</p>
-        <p class="ticket__tampon" aria-hidden="true">0x13</p>
-      </article>
-    </div>
+  <div class="voile voile--centre" aria-hidden="true"></div>
+  <div class="arrivee__tete">
+    <p class="numero numero--petit" aria-hidden="true">XI</p>
+    <h2 id="t-s11" class="titre vif">L'Arrivée</h2>
+    <p class="lore">Deux empreintes, un seul fichier.</p>
   </div>
+  <article class="ticket" aria-label="Ticket d'arrivée : comparaison des empreintes SHA-256">
+    <p class="ticket__ligne">Ligne 0x13 <span>émetteur → récepteur</span></p>
+    <p class="ticket__sha"><span>SHA-256 envoyé</span><code id="sha-envoye"></code></p>
+    <p class="ticket__sha"><span>SHA-256 reçu</span><code id="sha-recu"></code></p>
+    <p class="ticket__verdict">Identiques</p>
+    <span class="ticket__trou" aria-hidden="true"></span>
+  </article>
+  <ul class="arrivee__notes">
+    <li>Démonstration en direct : un fichier mystère, deux empreintes</li>
+    <li>Ce que nous avons appris : mesurer avant de corriger, tester chaque correction</li>
+    <li>Pour aller plus loin : modulation à plusieurs états, FEC, OFDM, ARQ à fenêtre</li>
+  </ul>
   <div class="terminus">
-    <div class="terminus__ligne" aria-hidden="true"></div>
+    <svg class="terminus__lignes" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path style="--c: var(--marielle)" d="M-20 120 C 500 120, 700 450, 1180 450"/>
+      <path style="--c: var(--enock)" d="M-20 290 C 500 290, 700 450, 1180 450"/>
+      <path style="--c: var(--harmony)" d="M-20 450 H1180"/>
+      <path style="--c: var(--rebecca)" d="M-20 610 C 500 610, 700 450, 1180 450"/>
+      <path style="--c: var(--victoire)" d="M-20 780 C 500 780, 700 450, 1180 450"/>
+      <circle cx="1180" cy="450" r="26"/>
+    </svg>
     <p class="terminus__merci">Merci.</p>
-    <p class="terminus__equipe">MARIELLE · ENOCK · HARMONY · REBECCA · VICTOIRE — groupe G3</p>
+    <p class="terminus__equipe">Marielle, Enock, Harmony, Rebecca et Victoire — groupe G3, terminus de la ligne 0x13</p>
   </div>
 </section>
 
@@ -419,26 +486,26 @@ elif ressemble_trame(morceau):
   <h2>Crédits</h2>
   <p>Images libres, retouchées (teinte, flou, grain, détourage). Les œuvres dérivées d'images CC BY-SA restent sous la même licence.</p>
   <ul>
-    <li>I — <i>Exeter Cathedral Interior</i>, Cornell University Library, sans restriction connue (Wikimedia Commons)</li>
-    <li>I — gramophone détouré : <i>Graphophone – Bayernhof Museum</i>, Daderot, CC0</li>
-    <li>II — <i>Locomotive 4566 in frost and fog near Highley</i>, Tom Axford, CC BY-SA 4.0 ; locomotive détourée en VII, même licence</li>
+    <li>I — <i>Exeter Cathedral Interior</i>, Cornell University Library, sans restriction connue (Wikimedia Commons) ; gramophone détouré : <i>Graphophone – Bayernhof Museum</i>, Daderot, CC0</li>
+    <li>II et interludes — <i>Locomotive 4566 in frost and fog near Highley</i>, Tom Axford, CC BY-SA 4.0 (photo et locomotive détourée)</li>
     <li>III — <i>Gothic architecture in France, England, and Italy</i> (1915), Internet Archive Book Images, sans restriction connue</li>
     <li>IV — <i>Sandringham fog</i>, LachlanTansey, CC BY 4.0 ; cadenas détouré : <i>Antique Padlocks – Akko</i>, Adam Jones, CC BY-SA 2.0</li>
     <li>V — <i>Texture 1</i>, NinianLif, CC BY 2.0 ; oscilloscope détouré : <i>Old oscilloscope with round screen</i>, Demchenko2021, CC BY 4.0</li>
-    <li>VI — <i>Platform 2 at Vantaankoski railway station</i>, JIP, CC BY-SA 4.0 ; horloge détourée : <i>Vintage railway station clock</i>, K. Krallis (SV1XV), CC BY-SA 3.0</li>
+    <li>VI — <i>Platform 2 at Vantaankoski railway station</i>, JIP, CC BY-SA 4.0</li>
     <li>VII — <i>More foggy Chiswick Station</i>, Au Morandarte, CC BY-SA 2.0</li>
     <li>VIII — <i>It's Always Rainy in Paranapiacaba Part II</i>, Diego3336, CC BY 2.0</li>
     <li>IX — <i>Albi cathedral star vault symmetry</i>, Marc-Julien-Photography, CC0</li>
     <li>X — <i>Edinburgh, Saint Mary's Episcopal Cathedral, the Nave</i>, Cornell University Library, sans restriction connue ; carnet détouré : <i>Red Leather Notebook of William Clark</i>, domaine public</li>
-    <li>XI — <i>Canterbury Cathedral Trinity Chapel Stained Glass</i>, Diliff, CC BY-SA 3.0 ; ticket : <i>paper-texture-14</i>, designshard, CC BY 2.0</li>
+    <li>XI — <i>Canterbury Cathedral Trinity Chapel Stained Glass</i>, Diliff, CC BY-SA 3.0 ; papier : <i>paper-texture-14</i>, designshard, CC BY 2.0</li>
     <li>Texture de poussière : <i>Scatched Negative</i>, Caro's Lines, CC BY 2.0</li>
-    <li>Animations : GSAP et ScrollTrigger (GreenSock, licence standard gratuite) ; défilement : Lenis (MIT)</li>
+    <li>Animations : GSAP, ScrollTrigger et SplitText (GreenSock, licence standard gratuite) ; défilement : Lenis (MIT)</li>
   </ul>
 </footer>
 
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
 <script src="js/mesures.js"></script>
 <script src="js/site.js"></script>
 </body>
